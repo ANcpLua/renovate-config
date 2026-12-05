@@ -14,7 +14,7 @@ This repo holds:
 
 If a contributor or agent ever asks "what's the right way to set up auto-merge /
 CodeRabbit / branch protection on a framework repo," the answer is *this file*.
-Don't redocument it per-repo; each repo's `AGENTS.md` links here.
+Don't redocument it per-repo; each repo's `CLAUDE.md` links here.
 
 ---
 
@@ -40,6 +40,14 @@ matching values.
 ---
 
 ## Framework conventions
+
+### Where agent work lands
+
+Agents (Claude, Neon, Copilot, Jules) commit to `main` after the repository's gate and push at
+once; they open no pull request (since 2026-12-05). A pull request here waits for a merge click
+that unattended work doesn't get, and a commit left in one checkout is invisible to the other
+sessions. The auto-merge table below covers bot pull requests such as Renovate's and any pull
+request that already exists.
 
 ### Auto-merge (the 2026 pattern: native, no GitHub App)
 
