@@ -102,18 +102,15 @@ comments instead of `Request Changes` reviews, so its feedback never freezes
 a PR while the owner is away. Set on all four framework repos as of
 2026-05-13.
 
-### Branch protection (all four repos)
+### Branch protection (as of 2026-12-07)
 
-- PR required to merge into `main` (**0 approvals**, **squash** preferred)
-- Required status checks must pass (the per-repo CI job names)
-- Branch must be up-to-date with `main` before merge
-- Force push and branch deletion **blocked** on `main`
-- Conversation-resolution **not** required (comments don't gate merges)
-- Optional checks (CodeRabbit, GitGuardian, Copilot review) don't block
+- **Direct pushes to `main` are allowed** (`required_pull_request_reviews: null`, `required_status_checks: null`, `enforce_admins: false`), matching [Where agent work lands](#where-agent-work-lands) above. Only `ANcpLua/claude-skills` and `ANcpLua/RefTrace` enforce PR-only rulesets.
+- Force push and branch deletion are blocked on `main` in `ANcpLua.NET.Sdk` and `ANcpLua.Agents`; as of 2026-12-07 `ANcpLua.Roslyn.Utilities` has `allow_force_pushes: true` and `allow_deletions: true`, and `ANcpLua.Analyzers` has no branch protection rule configured.
+- Conversation-resolution is **not** required, and optional checks (CodeRabbit, GitGuardian, Copilot review) do not block.
 
-### Required CI status checks (per repo)
+### CI workflow checks (per repo)
 
-| Repo | Required checks |
+| Repo | CI checks |
 |---|---|
 | `ANcpLua.Roslyn.Utilities` | `build (ubuntu/windows)`, `version` |
 | `ANcpLua.NET.Sdk` | `compute_version`, `lint_config`, `test (ubuntu/windows/macos)`, `create_nuget` |
@@ -165,8 +162,8 @@ ANcpLua.Roslyn.Utilities, ANcpLua.Agents
    - `renovate.json` (extends `github>ANcpLua/renovate-config`; add a
      self-bump-block rule for the repo's own packages)
 2. Enable the repo setting: `gh api -X PATCH repos/ANcpLua/<repo> -F allow_auto_merge=true`
-3. Configure branch protection on `main` matching the table above.
-4. Link this README from the new repo's `AGENTS.md` under a `## Framework
+3. Configure branch protection on `main` to block force pushes and branch deletion without requiring PRs (agents commit and push directly to `main`).
+4. Link this README from the new repo's `CLAUDE.md` under a `## Framework
    conventions` section so contributors know where the source of truth is.
 
 ---
