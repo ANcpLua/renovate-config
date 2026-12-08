@@ -18,23 +18,24 @@
 # via native auto-merge (observed fleet-wide, e.g. qyl #452–#456, #477–#479
 # survived; user-merged #476 was deleted). This job closes that gap for the
 # automation prefixes. HEAD_REF is passed via env, never interpolated into
-# the script, so a crafted branch name cannot inject into the shell under
-# pull_request_target's write token.
+# the script, so a crafted branch name cannot inject into the shell.
 #
 # Branch-prefix policy:
 #   - claude/  — Claude Code agents
 #
 # Both jobs require head.repo.full_name == github.repository. A branch prefix
-# is chosen by whoever opens the PR, so under pull_request_target — which runs
-# with the base repo's write token even for fork PRs — the prefix alone gates
-# nothing. Without the same-repo check any fork can push a `claude/…` branch
-# and land it on main unreviewed (ancplua-claude-plugins#345, merged 10s after
-# open by an outside contributor while the policy trusted `codex/`).
+# is chosen by whoever opens the PR, so the prefix alone gates nothing
+# (ancplua-claude-plugins#345 was merged 10s after open by an outside
+# contributor while the policy trusted `codex/` and the workflow ran on
+# pull_request_target). The workflow runs on `pull_request`: runs on
+# pull_request_target have ended in startup_failure on every PR in the public
+# ANcpLua repositories since about 2026-12-04, and for a same-repository PR
+# GITHUB_TOKEN still gets the write permissions declared below.
 
 name: Auto-merge
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review, closed]
 
 permissions:
