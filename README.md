@@ -61,8 +61,9 @@ request that already exists.
 
 Renovate merges its own pull requests as `app/renovate` once their checks pass (the preset's
 `automerge` rules; no branch protection requires checks, so GitHub's native auto-merge is not in
-play). Major updates are not automerged: an agent reads the "Moving to N.0" section of the
-package's README, adapts the consumer if needed and merges with `gh pr merge`. A Renovate run can
+play). Majors of `ANcpLua.*` packages automerge the same way since 2026-12-10 (preset
+`2d901f8`): a consumer that a major breaks stays red, and the package's "Moving to N.0" README
+section says what changed. Majors of other packages wait for review. A Renovate run can
 take hours: `ANcpLua.Analyzers` pull request 232 opened 2026-12-09 10:46Z and merged 23:14Z. No auto-merge workflow is left: `ANcpLua.NET.Sdk` and this
 repository removed theirs on 2026-12-08, and `ANcpLua.Analyzers` has none.
 `ANcpLua.Roslyn.Utilities` keeps `dispatch-publish-after-auto-merge.yml`, which starts its
