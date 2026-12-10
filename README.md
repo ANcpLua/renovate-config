@@ -1,10 +1,14 @@
 # ANcpLua Framework Conventions & Renovate Config
 
-Canonical home for the four ANcpLua framework repos:
+Canonical home for the three ANcpLua framework repos:
 [`ANcpLua.Roslyn.Utilities`](https://github.com/ANcpLua/ANcpLua.Roslyn.Utilities),
 [`ANcpLua.NET.Sdk`](https://github.com/ANcpLua/ANcpLua.NET.Sdk),
-[`ANcpLua.Analyzers`](https://github.com/ANcpLua/ANcpLua.Analyzers),
-[`ANcpLua.Agents`](https://github.com/ANcpLua/ANcpLua.Agents).
+[`ANcpLua.Analyzers`](https://github.com/ANcpLua/ANcpLua.Analyzers).
+`ANcpLua.Agents` was archived on 2026-12-10.
+
+The Renovate preset the three repos extend is
+[`ANcpLua/github-settings-automation`](https://github.com/ANcpLua/github-settings-automation)
+(`default.json`), as of 2026-12-10; the `default.json` here is not what they read.
 
 This repo holds:
 1. The shared **Renovate preset** every framework repo extends.
@@ -23,9 +27,8 @@ Don't redocument it per-repo; each repo's `CLAUDE.md` links here.
 ```
 LAYER 0: ANcpLua.Roslyn.Utilities  ← Roslyn helpers (TypeCache, SymbolMatch, extensions)
 LAYER 1: ANcpLua.NET.Sdk           ← MSBuild SDK (Version.props is source of truth)
-LAYER 2: ANcpLua.Analyzers         ← 90 diagnostics, auto-injected by the SDK
-         ANcpLua.Agents            ← MAF runtime helpers + agent test infrastructure
-LAYER 3: end-user repos (qyl, TourPlanner, ...)
+LAYER 2: ANcpLua.Analyzers         ← AL diagnostics, auto-injected by the SDK
+LAYER 3: the other ANcpLua repositories
 ```
 
 **Truth source for package versions** is
@@ -35,7 +38,10 @@ local `Version.props` at the root of any framework repo is imported *after*
 the SDK copy (last-wins) — only for pinning AHEAD of the currently-published
 SDK. Drift in a local copy that's behind/equal to the SDK is silent
 regression, not a feature; prune local entries once the SDK publishes
-matching values.
+matching values. A version property with
+`<!-- renovate: datasource=nuget depName=<Package.Id> -->` directly above it is
+raised by Renovate (regex manager in the preset), so first-party versions move
+through the chain without an agent.
 
 ---
 
@@ -49,33 +55,14 @@ that unattended work doesn't get, and a commit left in one checkout is invisible
 sessions. The auto-merge table below covers bot pull requests such as Renovate's and any pull
 request that already exists.
 
-### Auto-merge (the 2026 pattern: native, no GitHub App)
+### Auto-merge
 
-**Don't recreate the `AUTOMERGE_APP_ID` GitHub App.** It was deleted on
-2026-05-12 as an antipattern: single point of failure across four repos,
-maintenance overhead, and redundant with native mechanisms.
-
-**What handles what:**
-
-| PR source | How it auto-merges |
-|---|---|
-| Renovate bot PRs | Renovate's `platformAutomerge: true` (default) + this preset's `automerge: true` rules → enables GitHub native auto-merge at PR-open time. **No workflow involvement.** |
-| Owner / `claude/` / `copilot/` / `jules/` branches | Inline workflow runs `gh pr merge --auto --squash` with `GITHUB_TOKEN`. |
-| CodeRabbit-approved PRs | Same workflow, on `pull_request_review` with `state == approved` and `user.login == coderabbitai[bot]`. |
-
-The canonical workflow lives at
-[`ANcpLua.Analyzers/.github/workflows/auto-merge.yml`](https://github.com/ANcpLua/ANcpLua.Analyzers/blob/main/.github/workflows/auto-merge.yml)
-(byte-identical across all four framework repos). To add it to a new repo,
-copy that file as-is.
-
-**Why GITHUB_TOKEN is enough here:**
-- Branch protection requires **0 approvals**, so the App's classic
-  cross-author-approval value-add is moot.
-- `nuget-publish.yml` in each repo is gated on `push: tags v*` (manual tag),
-  not `push: main`, so the GitHub anti-loop filtering of GITHUB_TOKEN-driven
-  push events does not break the publish chain.
-- Branch protection still gates the actual merge on required status checks
-  even when auto-merge is armed by GITHUB_TOKEN.
+Renovate merges its own pull requests when CI passes (`platformAutomerge: true` and the
+preset's `automerge` rules). No auto-merge workflow is left: `ANcpLua.NET.Sdk` and this
+repository removed theirs on 2026-12-08, and `ANcpLua.Analyzers` has none.
+`ANcpLua.Roslyn.Utilities` keeps `dispatch-publish-after-auto-merge.yml`, which starts its
+publish workflow when a native auto-merge left no push run. Don't recreate the
+`AUTOMERGE_APP_ID` GitHub App, deleted on 2026-05-12 as a single point of failure.
 
 ### Repo settings (one-time, per framework repo)
 
@@ -108,34 +95,31 @@ a PR while the owner is away. Set on all four framework repos as of
 - Force push and branch deletion are blocked on `main` in `ANcpLua.NET.Sdk` and `ANcpLua.Agents`; as of 2026-12-07 `ANcpLua.Roslyn.Utilities` has `allow_force_pushes: true` and `allow_deletions: true`, and `ANcpLua.Analyzers` has no branch protection rule configured.
 - Conversation-resolution is **not** required, and optional checks (CodeRabbit, GitGuardian, Copilot review) do not block.
 
-### CI workflow checks (per repo)
+### Release flow (since 2026-12-10)
 
-| Repo | CI checks |
-|---|---|
-| `ANcpLua.Roslyn.Utilities` | `build (ubuntu/windows)`, `version` |
-| `ANcpLua.NET.Sdk` | `compute_version`, `lint_config`, `test (ubuntu/windows/macos)`, `create_nuget` |
-| `ANcpLua.Analyzers` | `build`, `test (ubuntu/windows/macos)` |
-| `ANcpLua.Agents` | `build (ubuntu/windows/macos)`, `version` |
+The three repos release the same way, from one workflow each,
+`.github/workflows/nuget-publish.yml` (nuget.org's trusted publishing policy names
+that file):
 
-### Release flow
-
-| Repo | Trigger | Auto GH release? |
-|---|---|---|
-| `ANcpLua.NET.Sdk` | auto-bump-on-merge → auto-tag | yes |
-| `ANcpLua.Roslyn.Utilities` | manual `git tag vX.Y.Z && git push --tags` | yes |
-| `ANcpLua.Agents` | manual `git tag vX.Y.Z && git push --tags` | yes |
-| `ANcpLua.Analyzers` | manual `git tag vX.Y.Z && git push --tags` | no — tag is the marker |
-
-**Cross-repo bootstrap order** when bumping a package version that flows
-through the chain (e.g. `ANcpLua.Roslyn.Utilities` → `ANcpLua.NET.Sdk` →
-consumers): tag + publish the upstream repo *first*, wait for NuGet to
-index (~4–8 minutes), then bump Truth (`Version.props` in NET.Sdk). A
-version pointing at a not-yet-indexed package fails restore with `NU1102`
-across every consumer including the SDK's own pack tests.
+- Every push and pull request builds and tests; a push to `main` publishes when the
+  diff since the last release touches a file that reaches a package. Each repo lists
+  the paths that cannot (docs, tests, tools, `.github/`, instruction files and the
+  like) in its publish job.
+- `VERSION` holds MAJOR.MINOR; the patch is the number of commits since `VERSION`
+  last changed, so each commit has one version. Raising `VERSION` ships a new minor
+  or major with the same push. Nobody pushes a tag: the run tags the commit whose
+  files it packed and creates a GitHub release with notes from the commits.
+- A run fails with the fix in its message when `VERSION` is below the highest
+  release or the version's tag belongs to another commit.
+- Versions flow on through Renovate: `ANcpLua.Roslyn.Utilities` → the
+  `ANcpLuaRoslynUtilities*` pins in `ANcpLua.Analyzers/Version.props` →
+  `ANcpLuaAnalyzersVersion` in the SDK's `Version.props` → `msbuild-sdks` in each
+  consumer's `global.json`. Renovate sees only versions nuget.org has indexed, so a
+  pin never points at a package restore cannot find (`NU1102`).
 
 **Self-reference rule:** a repo's local `Version.props` entry for its *own*
 package (e.g. `$(ANcpLuaAnalyzersVersion)` in `ANcpLua.Analyzers/Version.props`)
-must point at the **last-published** version, not the one about to ship. CI
+points at the **last-published** version, not the one about to ship. CI
 stamps the new version at pack time via `-p:Version=X.Y.Z`.
 
 ### Dependency graph
@@ -148,7 +132,7 @@ ANcpLua.NET.Sdk
 ANcpLua.Analyzers
   └── consumes ANcpLua.Roslyn.Utilities.Sources (source-only, internal)
 
-ANcpLua.Roslyn.Utilities, ANcpLua.Agents
+ANcpLua.Roslyn.Utilities
   └── standalone (no first-party deps)
 ```
 
@@ -157,9 +141,9 @@ ANcpLua.Roslyn.Utilities, ANcpLua.Agents
 ## Operations cookbook: adding a new framework repo
 
 1. Copy these files from any existing framework repo:
-   - `.github/workflows/auto-merge.yml` (the canonical no-App workflow)
+   - `.github/workflows/nuget-publish.yml` and a `VERSION` file (see Release flow)
    - `.coderabbit.yaml` (must include `request_changes_workflow: false`)
-   - `renovate.json` (extends `github>ANcpLua/renovate-config`; add a
+   - `renovate.json` (extends `github>ANcpLua/github-settings-automation`; add a
      self-bump-block rule for the repo's own packages)
 2. Enable the repo setting: `gh api -X PATCH repos/ANcpLua/<repo> -F allow_auto_merge=true`
 3. Configure branch protection on `main` to block force pushes and branch deletion without requiring PRs (agents commit and push directly to `main`).
@@ -185,7 +169,6 @@ Renovate from auto-bumping a package the repo itself publishes:
 | `ANcpLua.NET.Sdk` | `/^ANcpLua\\.NET\\.Sdk/` |
 | `ANcpLua.Roslyn.Utilities` | `/^ANcpLua\\.Roslyn\\.Utilities/` |
 | `ANcpLua.Analyzers` | `/^ANcpLua\\.Analyzers/`, `/^Dummy/` |
-| `ANcpLua.Agents` | `/^ANcpLua\\.Agents/` |
 
 ---
 
