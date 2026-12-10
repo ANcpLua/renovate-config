@@ -18,14 +18,14 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Version.props: a <!-- renovate: datasource=nuget depName=Package.Id --> comment directly above an MSBuild version property makes that property an updatable dependency",
+      "description": "Version.props: a <!-- renovate: datasource=nuget depName=Package.Id --> comment directly above an MSBuild version property makes that property an updatable dependency. Versioning is semver-coerced unless the comment names one: nuget versioning reads a bare 3.0.1 as the range >= 3.0.1, every newer release already satisfies it, and a custom manager cannot take rangeStrategy bump (getRangeStrategy returns null for it), so no update was ever proposed (Renovate 43, dry run 2026-12-10)",
       "managerFilePatterns": [
         "/(^|/)Version\\.props$/"
       ],
       "matchStrings": [
         "<!--\\s*renovate:\\s*datasource=(?<datasource>[a-z-]+)\\s+depName=(?<depName>\\S+?)(?:\\s+packageName=(?<packageName>\\S+?))?(?:\\s+versioning=(?<versioning>\\S+?))?\\s*-->\\s*<[A-Za-z_][\\w.-]*>(?<currentValue>\\d[^<\\s]*)</[A-Za-z_][\\w.-]*>"
       ],
-      "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}{{#if (equals datasource 'nuget')}}nuget{{else}}semver-coerced{{/if}}{{/if}}"
+      "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver-coerced{{/if}}"
     }
   ],
   "packageRules": [

@@ -207,7 +207,11 @@ takes over.
 - Blocks prereleases (npm: alpha to nightly including rc; NuGet: alpha to nightly, rc allowed),
   except for `ANcpLua.*`, `Qyl.*` and upstreams with no stable release.
 - A regex manager reads `<!-- renovate: datasource=nuget depName=… -->` above a property in a
-  `Version.props` (see "Why customManagers exist").
+  `Version.props` (see "Why customManagers exist"). It compares versions as `semver-coerced`
+  unless the comment adds `versioning=…`. Under `nuget` versioning a bare `3.0.1` is the range
+  ">= 3.0.1". A newer release already satisfies it, and a custom manager can't take
+  `rangeStrategy: bump`, so until 2026-12-10 no such property ever got an update (dry run with
+  Renovate 43 on ANcpLua.NET.Sdk and ANcpLua.Analyzers).
 - Three legacy Microsoft Agent Framework packages get a migration rule to their Foundry names.
 
 ## Validation
