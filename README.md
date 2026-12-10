@@ -8,10 +8,12 @@ Canonical home for the three ANcpLua framework repos:
 
 The Renovate preset the three repos extend is
 [`ANcpLua/github-settings-automation`](https://github.com/ANcpLua/github-settings-automation)
-(`default.json`), as of 2026-12-10; the `default.json` here is not what they read.
+(`default.json`), as of 2026-12-10. That repository is archived: Renovate still reads the preset,
+and a change to it means unarchiving the repository first. The `default.json` here is not what the
+framework repos read.
 
 This repo holds:
-1. The shared **Renovate preset** every framework repo extends.
+1. A **Renovate preset** (`default.json`) that the framework repos no longer extend (see above).
 2. The framework's **CI / auto-merge / branch-protection / review conventions**
    (this README).
 3. The **operations cookbook** for adding a new framework repo (also here).
@@ -57,8 +59,11 @@ request that already exists.
 
 ### Auto-merge
 
-Renovate merges its own pull requests when CI passes (`platformAutomerge: true` and the
-preset's `automerge` rules). No auto-merge workflow is left: `ANcpLua.NET.Sdk` and this
+Renovate merges its own pull requests as `app/renovate` once their checks pass (the preset's
+`automerge` rules; no branch protection requires checks, so GitHub's native auto-merge is not in
+play). Major updates are not automerged: an agent reads the "Moving to N.0" section of the
+package's README, adapts the consumer if needed and merges with `gh pr merge`. A Renovate run can
+take hours: `ANcpLua.Analyzers` pull request 232 opened 2026-12-09 10:46Z and merged 23:14Z. No auto-merge workflow is left: `ANcpLua.NET.Sdk` and this
 repository removed theirs on 2026-12-08, and `ANcpLua.Analyzers` has none.
 `ANcpLua.Roslyn.Utilities` keeps `dispatch-publish-after-auto-merge.yml`, which starts its
 publish workflow when a native auto-merge left no push run. Don't recreate the
@@ -133,7 +138,7 @@ ANcpLua.Analyzers
   └── consumes ANcpLua.Roslyn.Utilities.Sources (source-only, internal)
 
 ANcpLua.Roslyn.Utilities
-  └── standalone (no first-party deps)
+  └── builds with the shared rule set of ANcpLua.NET.Sdk (a PackageReference; no runtime first-party deps)
 ```
 
 ---
@@ -157,7 +162,7 @@ ANcpLua.Roslyn.Utilities
 ```jsonc
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>ANcpLua/renovate-config"]
+  "extends": ["github>ANcpLua/github-settings-automation"]
 }
 ```
 
@@ -245,7 +250,7 @@ rename is manual. Each replacement-rule's `prBodyNotes` says so.
 | Lockfile maintenance + digest pins | Automerge always |
 | Major bumps (default) | Manual review |
 | `.NET SDK` (`global.json`) | Stable channel only (`x.y.z`) |
-| `platformAutomerge: true` | Default; requires GitHub branch protection with required status checks before merging |
+| `platformAutomerge: true` | Default; GitHub's native auto-merge needs branch protection with required checks. The framework repos have none (2026-12-10), so Renovate merges itself once the checks pass |
 | `prHourlyLimit: 2` / `prConcurrentLimit: 5` | Caps Renovate PR rate per repo |
 
 Rule order matters: the global "majors → manual review" rule sits **before**
