@@ -6,14 +6,13 @@ Canonical home for the three ANcpLua framework repos:
 [`ANcpLua.Analyzers`](https://github.com/ANcpLua/ANcpLua.Analyzers).
 `ANcpLua.Agents` was archived on 2026-12-10.
 
-The Renovate preset the three repos extend is
-[`ANcpLua/github-settings-automation`](https://github.com/ANcpLua/github-settings-automation)
-(`default.json`), as of 2026-12-10. That repository is archived: Renovate still reads the preset,
-and a change to it means unarchiving the repository first. The `default.json` here is not what the
-framework repos read.
+The Renovate preset is this repository's `default.json`; repositories extend
+`github>ANcpLua/renovate-config`. It moved here on 2026-12-10 from
+`ANcpLua/github-settings-automation`, which is archived, so that a change needs no unarchiving. The
+qyl repositories, archived by word, still extend the old copy there.
 
 This repo holds:
-1. A **Renovate preset** (`default.json`) that the framework repos no longer extend (see above).
+1. The shared **Renovate preset** (`default.json`) the ANcpLua repositories extend.
 2. The framework's **CI / auto-merge / branch-protection / review conventions**
    (this README).
 3. The **operations cookbook** for adding a new framework repo (also here).
@@ -42,7 +41,7 @@ SDK. Drift in a local copy that's behind/equal to the SDK is silent
 regression, not a feature; prune local entries once the SDK publishes
 matching values. A version property with
 `<!-- renovate: datasource=nuget depName=<Package.Id> -->` directly above it is
-raised by Renovate (regex manager in the preset), so first-party versions move
+raised by Renovate (the regex manager in `default.json`), so first-party versions move
 through the chain without an agent.
 
 ---
@@ -149,7 +148,7 @@ ANcpLua.Roslyn.Utilities
 1. Copy these files from any existing framework repo:
    - `.github/workflows/nuget-publish.yml` and a `VERSION` file (see Release flow)
    - `.coderabbit.yaml` (must include `request_changes_workflow: false`)
-   - `renovate.json` (extends `github>ANcpLua/github-settings-automation`; add a
+   - `renovate.json` (extends `github>ANcpLua/renovate-config`; add a
      self-bump-block rule for the repo's own packages)
 2. Enable the repo setting: `gh api -X PATCH repos/ANcpLua/<repo> -F allow_auto_merge=true`
 3. Configure branch protection on `main` to block force pushes and branch deletion without requiring PRs (agents commit and push directly to `main`).
@@ -163,7 +162,7 @@ ANcpLua.Roslyn.Utilities
 ```jsonc
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>ANcpLua/github-settings-automation"]
+  "extends": ["github>ANcpLua/renovate-config"]
 }
 ```
 
@@ -194,113 +193,26 @@ takes over.
 [rel]: https://github.com/renovatebot/renovate/releases/tag/23.67.0
 [r2266]: https://github.com/renovatebot/renovate/issues/2266
 
-## Microsoft Agent Framework matrix (2026-05-05)
+## What the preset does
 
-Authoritative local data:
-[`data/microsoft-agent-framework-packages.json`](data/microsoft-agent-framework-packages.json).
-The active NuGet.org profile count is 31 packages: 6 stable, 6 RC (4 active,
-2 superseded), 18 preview (17 active, 1 superseded), and 1 alpha.
+`default.json`, as of 2026-12-10 (read the file for the exact rules; later rules override earlier ones):
 
-| Track | Behavior |
-|---|---|
-| Stable (6) | `allowedVersions: /^\d+\.\d+\.\d+$/` — automerge including majors, stable only |
-| RC (4 active) | `allowedVersions: /^\d+\.\d+\.\d+(?:-[Rr][Cc]\d+)?$/` + `ignoreUnstable:false` — automerge including majors, stable or `-rcN` only |
-| Preview/alpha quarantine (19 names) | Same allowed-versions regex as RC; `automerge:false` + `dependencyDashboardApproval:true`. Renovate cannot propose new preview/alpha bumps; only graduation PRs to stable/RC can open, and those require manual approval unless explicitly allowlisted |
-| Superseded (3) | `replacementName` rules → `Foundry` family, manual approval |
-
-Stable allowlist:
-
-```text
-Microsoft.Agents.AI
-Microsoft.Agents.AI.Abstractions
-Microsoft.Agents.AI.Foundry
-Microsoft.Agents.AI.OpenAI
-Microsoft.Agents.AI.Workflows
-Microsoft.Agents.AI.Workflows.Generators
-```
-
-Active RC allowlist:
-
-```text
-Microsoft.Agents.AI.Declarative
-Microsoft.Agents.AI.Purview
-Microsoft.Agents.AI.Workflows.Declarative
-Microsoft.Agents.AI.Workflows.Declarative.Foundry
-```
-
-Source or alternate-feed observations are recorded as tripwires, not as
-active NuGet.org allowlist entries:
-
-| Package | Status |
-|---|---|
-| `Microsoft.Agents.AI.Hyperlight` | Source-observed for Hyperlight CodeAct integration; not in the MicrosoftAgentFramework NuGet.org profile |
-| `Microsoft.Agents.AI.Mem0` | Source-observed in `dotnet-1.4.0`; the project has `IsPackable=false`. A live NuGet.org flat-container lookup also returned an older `1.0.0-preview.251028.1`, so this stays out of the active allowlist until package ownership/profile status is verified |
-| `Microsoft.Agents.AI.Workflows.Declarative.Mcp` | Source/GitHub-Packages observed; NuGet.org flat-container lookup returned 404. Do not treat it as a NuGet.org allowlist package unless publication is verified |
-| `Microsoft.Agents.AI.Hosting.AzureAIResponses` | GitHub-Packages observed alpha; not in the MicrosoftAgentFramework NuGet.org profile |
-
-**`replacementName` does not apply to `customManagers` (`customType: "regex"`)** —
-for `Version.props` indirection, the replacement PR opens but the property
-rename is manual. Each replacement-rule's `prBodyNotes` says so.
-
-## Other automerge rules
-
-| Dimension | Behavior |
-|---|---|
-| Patch bumps (any ecosystem) | Automerge on green CI |
-| npm devDependencies, minor | Automerge on green CI |
-| Lockfile maintenance + digest pins | Automerge always |
-| Major bumps (default) | Manual review |
-| `.NET SDK` (`global.json`) | Stable channel only (`x.y.z`) |
-| `platformAutomerge: true` | Default; GitHub's native auto-merge needs branch protection with required checks. The framework repos have none (2026-12-10), so Renovate merges itself once the checks pass |
-| `prHourlyLimit: 2` / `prConcurrentLimit: 5` | Caps Renovate PR rate per repo |
-
-Rule order matters: the global "majors → manual review" rule sits **before**
-the MAF stable + RC allowlists, so the allowlists override it.
-
-## Default-deny unstable
-
-Two early `packageRules` reject prereleases by default:
-
-- **npm**: `allowedVersions: !/(?:alpha|beta|rc|preview|pre|dev|canary|next|nightly)/i`
-- **NuGet**: `allowedVersions: !/(?:alpha|beta|preview|pre|dev|experimental|nightly)/i`
-  (note: `rc` is **allowed** — the MAF RC track and other Microsoft RC packages
-  still flow through)
-
-A follow-up exception rule resets `allowedVersions` for packages where the
-deny would freeze legitimate prerelease pins:
-
-- All first-party `^ANcpLua\.` packages (you control the cadence)
-- `Microsoft.OpenApi.Readers` — upstream has no stable 2.0
-- `JonSkeet.RoslynAnalyzers` — upstream beta-only
-
-The MAF stable / RC / quarantine rules later in the file set their own
-`allowedVersions` and override the global default-deny for matrix packages.
+- Extends `config:best-practices`, `:semanticCommits`, `:enableVulnerabilityAlerts`; dependency
+  dashboard on; at most 2 new pull requests an hour and 5 open.
+- Automerges when the checks pass: digest pins and lockfile maintenance, every patch, minor
+  updates of npm/bun devDependencies, and the groups for ANcpLua (majors included), Roslyn
+  analyzers, Microsoft.Extensions/BCL/ASP.NET, AI clients, Meziantou, test frameworks,
+  OpenAPI/YAML, OpenTelemetry and the Microsoft Agent Framework (stable and RC).
+- Other majors wait for review.
+- Blocks prereleases (npm: alpha to nightly including rc; NuGet: alpha to nightly, rc allowed),
+  except for `ANcpLua.*`, `Qyl.*` and upstreams with no stable release.
+- A regex manager reads `<!-- renovate: datasource=nuget depName=… -->` above a property in a
+  `Version.props` (see "Why customManagers exist").
+- Three legacy Microsoft Agent Framework packages get a migration rule to their Foundry names.
 
 ## Validation
 
-`npm run validate` runs `scripts/assert-maf-config.mjs` (matrix consistency,
-regex behavior, rule ordering, no broad MAF automerge regex) and
-`renovate-config-validator --strict --no-global default.json`. CI
-([`.github/workflows/validate.yml`](.github/workflows/validate.yml)) does the
-same on every push and PR. See the script for the exact assertion list.
-
-## Rollback
-
-- **Disable MAF major automerge only** — drop the stable + RC allowlist
-  rules; the global "majors → manual review" rule handles MAF again.
-- **Quarantine all MAF** — delete the stable + RC rules; everything in the
-  matrix becomes manual review.
-- **Drop the indirection** — remove `customManagers`; CPM literals fall back
-  to Renovate's native NuGet manager.
-
-## Deprecated: App-based reusable auto-merge workflow
-
-[`auto-merge-reusable.yml`](.github/workflows/auto-merge-reusable.yml) is
-**deprecated**. It was the framework's auto-merge mechanism until 2026-05-13;
-all four framework repos now use the inline GITHUB_TOKEN workflow described
-under [Auto-merge](#auto-merge-the-2026-pattern-native-no-github-app) above.
-
-The file remains in the repo to avoid breaking any external consumer that
-might still reference it, but no first-party consumer should add a `uses:`
-to it. Future cleanup task: delete the file once external usage is confirmed
-to be zero.
+[`.github/workflows/validate.yml`](.github/workflows/validate.yml) runs
+`renovate-config-validator --strict default.json` on every push and pull request that changes
+more than Markdown. Locally `npm run validate:renovate` does the same; under bun 1.4.5 the
+validator crashed (2026-12-10), so CI is the check on this Mac.
