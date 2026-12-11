@@ -84,7 +84,7 @@
         "nuget"
       ],
       "matchPackageNames": [
-        "/^ANcpLua\\./",
+        "/^ancplua\\./i",
         "/^Qyl\\./",
         "Microsoft.OpenApi.Readers",
         "JonSkeet.RoslynAnalyzers"
@@ -96,7 +96,8 @@
     {
       "description": "ANcpLua first-party (cross-repo) — automerge minor/patch",
       "matchPackageNames": [
-        "/^ANcpLua\\./"
+        "/^ancplua\\./i",
+        "/^reftrace$/i"
       ],
       "groupName": "ancplua-sdk",
       "automerge": true,
@@ -201,7 +202,8 @@
     {
       "description": "ANcpLua first-party majors automerge when CI passes: the consumers are ANcpLua repositories, and one that a major breaks stays red, which is the signal to act on (2026-12-10). The README of the package says what changed (Moving to N.0)",
       "matchPackageNames": [
-        "/^ANcpLua\\./"
+        "/^ancplua\\./i",
+        "/^reftrace$/i"
       ],
       "matchUpdateTypes": [
         "major"
