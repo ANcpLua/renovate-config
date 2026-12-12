@@ -1,9 +1,10 @@
 # ANcpLua Framework Conventions & Renovate Config
 
-Canonical home for the three ANcpLua framework repos:
-[`ANcpLua.Roslyn.Utilities`](https://github.com/ANcpLua/ANcpLua.Roslyn.Utilities),
-[`ANcpLua.NET.Sdk`](https://github.com/ANcpLua/ANcpLua.NET.Sdk),
-[`ANcpLua.Analyzers`](https://github.com/ANcpLua/ANcpLua.Analyzers).
+Canonical home for the two ANcpLua framework repos:
+[`ANcpLua.Roslyn.Utilities`](https://github.com/ANcpLua/ANcpLua.Roslyn.Utilities) and
+[`ANcpLua.NET.Sdk`](https://github.com/ANcpLua/ANcpLua.NET.Sdk).
+[`ANcpLua.Analyzers`](https://github.com/ANcpLua/ANcpLua.Analyzers) counts as archived since 2026-12-12:
+[Ward](https://github.com/ANcpLua/Ward) (`ANcpLua.Ward`) replaced it in the ANcpLua repositories.
 `ANcpLua.Agents` was archived on 2026-12-10.
 
 The Renovate preset is this repository's `default.json`; repositories extend
@@ -27,22 +28,16 @@ Don't redocument it per-repo; each repo's `CLAUDE.md` links here.
 
 ```
 LAYER 0: ANcpLua.Roslyn.Utilities  ← Roslyn helpers (TypeCache, SymbolMatch, extensions)
-LAYER 1: ANcpLua.NET.Sdk           ← MSBuild SDK (Version.props is source of truth)
-LAYER 2: ANcpLua.Analyzers         ← AL diagnostics, auto-injected by the SDK
-LAYER 3: the other ANcpLua repositories
+LAYER 1: ANcpLua.NET.Sdk           ← additional MSBuild SDK: build defaults and the shared rule set
+LAYER 2: the other ANcpLua repositories, each pinning its own packages (ANcpLua.Ward among them)
 ```
 
-**Truth source for package versions** is
-[`ANcpLua.NET.Sdk/src/Build/Common/Version.props`](https://github.com/ANcpLua/ANcpLua.NET.Sdk/blob/main/src/Build/Common/Version.props),
-shipped inside the SDK NuGet and resolved automatically for every consumer. A
-local `Version.props` at the root of any framework repo is imported *after*
-the SDK copy (last-wins) — only for pinning AHEAD of the currently-published
-SDK. Drift in a local copy that's behind/equal to the SDK is silent
-regression, not a feature; prune local entries once the SDK publishes
-matching values. A version property with
+**Package versions** live in each repository: its `Directory.Packages.props` or `Version.props`.
+Since ANcpLua.NET.Sdk 6.0 (2026-12-11) the SDK ships no `Version.props`, injects no package and defines
+no version variable. A version property with
 `<!-- renovate: datasource=nuget depName=<Package.Id> -->` directly above it is
 raised by Renovate (the regex manager in `default.json`), so first-party versions move
-through the chain without an agent.
+without an agent.
 
 ---
 
@@ -116,29 +111,26 @@ that file):
   files it packed and creates a GitHub release with notes from the commits.
 - A run fails with the fix in its message when `VERSION` is below the highest
   release or the version's tag belongs to another commit.
-- Versions flow on through Renovate: `ANcpLua.Roslyn.Utilities` → the
-  `ANcpLuaRoslynUtilities*` pins in `ANcpLua.Analyzers/Version.props` →
-  `ANcpLuaAnalyzersVersion` in the SDK's `Version.props` → `msbuild-sdks` in each
-  consumer's `global.json`. Renovate sees only versions nuget.org has indexed, so a
-  pin never points at a package restore cannot find (`NU1102`).
+- Versions flow on through Renovate: a release of `ANcpLua.Roslyn.Utilities`, `ANcpLua.Ward` or
+  `ANcpLua.NET.Sdk` reaches each consumer's pins (`Directory.Packages.props`, `Version.props`,
+  `msbuild-sdks` in `global.json`) as a Renovate pull request. Renovate sees only versions nuget.org has
+  indexed, so a pin never points at a package restore cannot find (`NU1102`).
 
 **Self-reference rule:** a repo's local `Version.props` entry for its *own*
-package (e.g. `$(ANcpLuaAnalyzersVersion)` in `ANcpLua.Analyzers/Version.props`)
-points at the **last-published** version, not the one about to ship. CI
+package points at the **last-published** version, not the one about to ship. CI
 stamps the new version at pack time via `-p:Version=X.Y.Z`.
 
 ### Dependency graph
 
 ```
 ANcpLua.NET.Sdk
-  ├── injects ANcpLua.Analyzers (compile-time, every consumer project)
-  └── ships Version.props (version truth for all consumers)
-
-ANcpLua.Analyzers
-  └── consumes ANcpLua.Roslyn.Utilities.Sources (source-only, internal)
+  └── additional MSBuild SDK: build defaults and the shared rule set; no package, no versions (since 6.0)
 
 ANcpLua.Roslyn.Utilities
-  └── builds with the shared rule set of ANcpLua.NET.Sdk (a PackageReference; no runtime first-party deps)
+  └── builds with ANcpLua.NET.Sdk (an MSBuild SDK; no runtime first-party deps)
+
+Ward (ANcpLua.Ward)
+  └── the analyzer package the other repositories reference; depends on neither
 ```
 
 ---
