@@ -189,10 +189,7 @@ takes over.
 
 `default.json`, as of 2026-12-10 (read the file for the exact rules; later rules override earlier ones):
 
-- Extends `config:best-practices`, `:semanticCommits`, `:enableVulnerabilityAlerts`, with
-  `ignorePresets: ["security:minimumReleaseAgeNpm"]` (since 2026-12-13: drops the 3-day npm
-  cooldown and `renovate/stability-days` gate for autonomous updates, and avoids Renovate 45.30.1's
-  `Could not re-extract the packageFile after updating it` warning on Bun/npm); dependency
+- Extends `config:best-practices`, `:semanticCommits`, `:enableVulnerabilityAlerts`; dependency
   dashboard on; at most 2 new pull requests an hour and 5 open for third-party packages
   (first-party `ANcpLua.*` and `reftrace` rules set `prPriority: 10` and `prHourlyLimit: 0` /
   `prConcurrentLimit: 0` so SDK, Ward and RefTrace updates open ahead of third-party PRs,
