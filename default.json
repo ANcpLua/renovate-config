@@ -6,6 +6,9 @@
     ":semanticCommits",
     ":enableVulnerabilityAlerts"
   ],
+  "ignorePresets": [
+    "security:minimumReleaseAgeNpm"
+  ],
   "timezone": "UTC",
   "dependencyDashboard": true,
   "commitMessagePrefix": "deps:",

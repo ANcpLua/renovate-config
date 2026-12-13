@@ -194,6 +194,12 @@ takes over.
   (first-party `ANcpLua.*` and `reftrace` rules set `prPriority: 10` and `prHourlyLimit: 0` /
   `prConcurrentLimit: 0` so SDK, Ward and RefTrace updates open ahead of third-party PRs,
   since 2026-12-13).
+- No waiting period for new releases: `ignorePresets` drops `security:minimumReleaseAgeNpm`, the
+  3-day `minimumReleaseAge` that `config:best-practices` sets for npm packages (since 2026-12-13).
+  The few repositories are checked before a merge anyway, and the wait had cost more than it
+  caught over two months. With bun it also made Renovate report "Could not re-extract the
+  packageFile" for every update with a pending newer release, because Renovate's bun manager
+  cannot re-read a single package file (renovatebot/renovate discussion 45284, PR 48006).
 - Automerges when the checks pass: digest pins and lockfile maintenance, every patch, minor
   updates of npm/bun devDependencies, and the groups for ANcpLua (majors included), Roslyn
   analyzers, Microsoft.Extensions/BCL/ASP.NET, AI clients, Meziantou, test frameworks,
