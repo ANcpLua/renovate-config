@@ -10,7 +10,9 @@
     "security:minimumReleaseAgeNpm"
   ],
   "timezone": "UTC",
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "commitMessagePrefix": "deps:",
   "labels": [
     "dependencies"
