@@ -6,8 +6,5 @@ blocker body every run.
 
 ## Active
 
-- qyl PR `#313`: pushed-checks-running per no-watch policy.
-- qyl `dev/forgejo-summary-research`: dirty worktree with `services/qyl.mcp/Tools/SummaryFacade.cs`
-  changes and untracked `tests/qyl.mcp.tests/Tools/SummaryFacadeTests.cs`.
-- qyl PR `#307`: Backend (.NET) / post-push check investigation.
-- ancplua-claude-plugins PR `#241`: branch-policy/auto-merge state after review cleanup.
+None (audited 2026-12-13: earlier `qyl` entries were retired when `qyl` was archived on
+2026-12-03, and `ancplua-claude-plugins` PR 241 merged on 2026-05-12).

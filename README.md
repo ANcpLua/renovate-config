@@ -67,14 +67,16 @@ publish workflow when a native auto-merge left no push run. Don't recreate the
 ### Repo settings (one-time, per framework repo)
 
 ```bash
-# Required for native auto-merge to work at all.
-gh api -X PATCH repos/ANcpLua/<repo> -F allow_auto_merge=true
+# Required for native auto-merge and clean Renovate branch cleanup.
+gh api -X PATCH repos/ANcpLua/<repo> -F allow_auto_merge=true -F delete_branch_on_merge=true
 
-# Verify (must return true).
-gh api repos/ANcpLua/<repo> -q .allow_auto_merge
+# Verify (both must return true).
+gh api repos/ANcpLua/<repo> -q '{allow_auto_merge, delete_branch_on_merge}'
 ```
 
-Verified `true` on all four framework repos as of 2026-05-13.
+Verified `true` on `ANcpLua.NET.Sdk`, `ANcpLua.Roslyn.Utilities`, `Ward`, `Paperless`,
+`ErrorOrX`, `ancplua-task-engine`, `csharp15`, `nami`, `dotnet-api-notes` and `renovate-config`
+as of 2026-12-13.
 
 ### CodeRabbit posture (`.coderabbit.yaml`)
 
@@ -142,7 +144,7 @@ Ward (ANcpLua.Ward)
    - `.coderabbit.yaml` (must include `request_changes_workflow: false`)
    - `renovate.json` (extends `github>ANcpLua/renovate-config`; add a
      self-bump-block rule for the repo's own packages)
-2. Enable the repo setting: `gh api -X PATCH repos/ANcpLua/<repo> -F allow_auto_merge=true`
+2. Enable the repo settings: `gh api -X PATCH repos/ANcpLua/<repo> -F allow_auto_merge=true -F delete_branch_on_merge=true`
 3. Configure branch protection on `main` to block force pushes and branch deletion without requiring PRs (agents commit and push directly to `main`).
 4. Link this README from the new repo's `CLAUDE.md` under a `## Framework
    conventions` section so contributors know where the source of truth is.
@@ -187,7 +189,7 @@ takes over.
 
 ## What the preset does
 
-`default.json`, as of 2026-12-10 (read the file for the exact rules; later rules override earlier ones):
+`default.json`, as of 2026-12-13 (read the file for the exact rules; later rules override earlier ones):
 
 - Extends `config:best-practices`, `:semanticCommits`, `:enableVulnerabilityAlerts`; dependency
   dashboard on; at most 2 new pull requests an hour and 5 open for third-party packages
@@ -218,6 +220,7 @@ takes over.
 ## Validation
 
 [`.github/workflows/validate.yml`](.github/workflows/validate.yml) runs
-`renovate-config-validator --strict default.json` on every push and pull request that changes
-more than Markdown. Locally `npm run validate:renovate` does the same; under bun 1.4.5 the
-validator crashed (2026-12-10), so CI is the check on this Mac.
+`renovate-config-validator --strict --no-global default.json renovate.json` (on Renovate 45,
+matching Mend) on every push and pull request that changes more than Markdown. Locally
+`npm run validate:renovate` does the same; under bun 1.4.5 the validator crashed (2026-12-10),
+so CI is the check on this Mac.
