@@ -53,16 +53,21 @@ request that already exists.
 
 ### Auto-merge
 
-Renovate merges its own pull requests as `app/renovate` once their checks pass (the preset's
-`automerge` rules; no branch protection requires checks, so GitHub's native auto-merge is not in
-play). Majors of `ANcpLua.*` packages automerge the same way since 2026-12-10 (preset
-`2d901f8`): a consumer that a major breaks stays red, and the package's "Moving to N.0" README
-section says what changed. Majors of other packages wait for review. A Renovate run can
-take hours: `ANcpLua.Analyzers` pull request 232 opened 2026-12-09 10:46Z and merged 23:14Z. No auto-merge workflow is left: `ANcpLua.NET.Sdk` and this
-repository removed theirs on 2026-12-08, and `ANcpLua.Analyzers` has none.
-`ANcpLua.Roslyn.Utilities` keeps `dispatch-publish-after-auto-merge.yml`, which starts its
-publish workflow when a native auto-merge left no push run. Don't recreate the
-`AUTOMERGE_APP_ID` GitHub App, deleted on 2026-05-12 as a single point of failure.
+Every active Renovate-managed repository pairs `platformAutomerge: true` (`default.json`),
+`allow_auto_merge=true` + `delete_branch_on_merge=true`, and a `ci-required-checks` branch ruleset
+on `~DEFAULT_BRANCH` (`required_status_checks` with `strict_required_status_checks_policy: false`
+and `bypass_actors`: Repository Admin `actor_id: 5`, `bypass_mode: "always"`, since 2026-12-13).
+Because `main` requires the repository's CI check(s) for non-admin pull requests, Renovate enables
+GitHub native auto-merge in the same run that opens a PR and GitHub merges it immediately once CI
+turns green — while direct pushes to `main` by local agents (running as repository admin) still
+bypass cleanly without needing a pull request. Majors of `ANcpLua.*` packages automerge the same
+way since 2026-12-10 (preset `2d901f8`): a consumer that a major breaks stays red, and the
+package's "Moving to N.0" README section says what changed. Third-party majors wait for review.
+No auto-merge workflow is left: `ANcpLua.NET.Sdk` and this repository removed theirs on
+2026-12-08, and `ANcpLua.Analyzers` has none. `ANcpLua.Roslyn.Utilities` keeps
+`dispatch-publish-after-auto-merge.yml`, which starts its publish workflow when a native
+auto-merge left no push run. Don't recreate the `AUTOMERGE_APP_ID` GitHub App, deleted on
+2026-05-12 as a single point of failure.
 
 ### Repo settings (one-time, per framework repo)
 
@@ -202,8 +207,8 @@ takes over.
   caught over two months. With bun it also made Renovate report "Could not re-extract the
   packageFile" for every update with a pending newer release, because Renovate's bun manager
   cannot re-read a single package file (renovatebot/renovate discussion 45284, PR 48006).
-- Automerges when the checks pass: digest pins and lockfile maintenance, every patch, minor
-  updates of npm/bun devDependencies, and the groups for ANcpLua (majors included), Roslyn
+- Automerges when the checks pass: digest pins and lockfile maintenance, every minor and patch
+  across all ecosystems (since 2026-12-13), and the groups for ANcpLua (majors included), Roslyn
   analyzers, Microsoft.Extensions/BCL/ASP.NET, AI clients, Meziantou, test frameworks,
   OpenAPI/YAML, OpenTelemetry and the Microsoft Agent Framework (stable and RC).
 - Other majors wait for review.

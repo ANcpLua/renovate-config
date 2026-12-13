@@ -46,24 +46,10 @@
       "automergeType": "pr"
     },
     {
-      "description": "Patch bumps — automerge if CI is green (cross-ecosystem)",
+      "description": "Minor and patch bumps — automerge if CI is green (cross-ecosystem; majors handled below)",
       "matchUpdateTypes": [
+        "minor",
         "patch"
-      ],
-      "automerge": true,
-      "automergeType": "pr"
-    },
-    {
-      "description": "npm/bun devDependencies — minor bumps automerge (build-time only, no runtime risk)",
-      "matchManagers": [
-        "npm",
-        "bun"
-      ],
-      "matchDepTypes": [
-        "devDependencies"
-      ],
-      "matchUpdateTypes": [
-        "minor"
       ],
       "automerge": true,
       "automergeType": "pr"
