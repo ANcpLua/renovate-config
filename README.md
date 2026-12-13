@@ -190,7 +190,10 @@ takes over.
 `default.json`, as of 2026-12-10 (read the file for the exact rules; later rules override earlier ones):
 
 - Extends `config:best-practices`, `:semanticCommits`, `:enableVulnerabilityAlerts`; dependency
-  dashboard on; at most 2 new pull requests an hour and 5 open.
+  dashboard on; at most 2 new pull requests an hour and 5 open for third-party packages
+  (first-party `ANcpLua.*` and `reftrace` rules set `prPriority: 10` and `prHourlyLimit: 0` /
+  `prConcurrentLimit: 0` so SDK, Ward and RefTrace updates open ahead of third-party PRs,
+  since 2026-12-13).
 - Automerges when the checks pass: digest pins and lockfile maintenance, every patch, minor
   updates of npm/bun devDependencies, and the groups for ANcpLua (majors included), Roslyn
   analyzers, Microsoft.Extensions/BCL/ASP.NET, AI clients, Meziantou, test frameworks,

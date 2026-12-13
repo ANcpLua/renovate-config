@@ -94,14 +94,17 @@
       "allowedVersions": "*"
     },
     {
-      "description": "ANcpLua first-party (cross-repo) — automerge minor/patch",
+      "description": "ANcpLua first-party (cross-repo) — automerge minor/patch, prioritized and exempt from third-party PR rate limits",
       "matchPackageNames": [
         "/^ancplua\\./i",
         "/^reftrace$/i"
       ],
       "groupName": "ancplua-sdk",
       "automerge": true,
-      "automergeType": "pr"
+      "automergeType": "pr",
+      "prPriority": 10,
+      "prHourlyLimit": 0,
+      "prConcurrentLimit": 0
     },
     {
       "description": "Roslyn analyzers + reference assemblies",
@@ -209,7 +212,10 @@
         "major"
       ],
       "automerge": true,
-      "automergeType": "pr"
+      "automergeType": "pr",
+      "prPriority": 10,
+      "prHourlyLimit": 0,
+      "prConcurrentLimit": 0
     },
     {
       "description": "Microsoft Agent Framework — dynamic family rule, stable/RC versions only",
