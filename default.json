@@ -98,6 +98,18 @@
       "prConcurrentLimit": 0
     },
     {
+      "description": "The .NET SDK (global.json) and Microsoft's .NET container images: prioritized and exempt from third-party PR rate limits, so an SDK patch and the image digests that must follow it land together instead of waiting on the dashboard (Paperless sat rate-limited, 2026-12-13); majors stay with the major rule below",
+      "matchPackageNames": [
+        "dotnet-sdk",
+        "/^mcr\\.microsoft\\.com\\/dotnet\\//"
+      ],
+      "automerge": true,
+      "automergeType": "pr",
+      "prPriority": 9,
+      "prHourlyLimit": 0,
+      "prConcurrentLimit": 0
+    },
+    {
       "description": "Roslyn analyzers + reference assemblies",
       "matchPackageNames": [
         "/^Microsoft\\.CodeAnalysis/",

@@ -200,7 +200,9 @@ takes over.
   dashboard on; at most 2 new pull requests an hour and 5 open for third-party packages
   (first-party `ANcpLua.*` and `reftrace` rules set `prPriority: 10` and `prHourlyLimit: 0` /
   `prConcurrentLimit: 0` so SDK, Ward and RefTrace updates open ahead of third-party PRs,
-  since 2026-12-13).
+  since 2026-12-13). The .NET SDK (`dotnet-sdk` in `global.json`) and Microsoft's
+  `mcr.microsoft.com/dotnet/*` images get the same exemption with `prPriority: 9`, so an SDK
+  patch and the image digests that must follow it land together (2026-12-13).
 - No waiting period for new releases: `ignorePresets` drops `security:minimumReleaseAgeNpm`, the
   3-day `minimumReleaseAge` that `config:best-practices` sets for npm packages (since 2026-12-13).
   The few repositories are checked before a merge anyway, and the wait had cost more than it
