@@ -9,6 +9,9 @@
   "ignorePresets": [
     "security:minimumReleaseAgeNpm"
   ],
+  "ignorePresets": [
+    "security:minimumReleaseAgeNpm"
+  ],
   "timezone": "UTC",
   "dependencyDashboard": true,
   "commitMessagePrefix": "deps:",
