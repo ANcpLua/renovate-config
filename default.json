@@ -113,10 +113,8 @@
     {
       "description": "Roslyn compiler packages (Microsoft.CodeAnalysis.* except decoupled analyzers and testing): grouped together so .CSharp, .Common and .Workspaces* never split, capped at the 5.12.x compiler in SDK 11.0.101 (CS9057), and automerged within that cap. Raise the cap when the SDK band moves to a newer Roslyn minor",
       "matchPackageNames": [
-        "/^Microsoft\\.CodeAnalysis(?:\\.|$)/"
-      ],
-      "excludePackageNames": [
-        "/^Microsoft\\.CodeAnalysis\\.(?:.*Analyzers|.*Testing)$/"
+        "/^Microsoft\\.CodeAnalysis(?:\\.|$)/",
+        "!/^Microsoft\\.CodeAnalysis\\.(?:.*Analyzers|.*Testing)$/"
       ],
       "groupName": "roslyn-compiler",
       "allowedVersions": "/^(?:[0-4]\\.\\d+|5\\.(?:[0-9]|1[0-2]))\\.\\d+(?:\\.\\d+)?$/",
