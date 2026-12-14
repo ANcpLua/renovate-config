@@ -18,8 +18,9 @@
     "dependencies"
   ],
   "platformAutomerge": true,
-  "prHourlyLimit": 2,
-  "prConcurrentLimit": 5,
+  "prHourlyLimit": 0,
+  "prConcurrentLimit": 10,
+  "rebaseWhen": "conflicted",
   "customManagers": [
     {
       "customType": "regex",
@@ -76,7 +77,6 @@
       ],
       "matchPackageNames": [
         "/^ancplua\\./i",
-        "/^Qyl\\./",
         "Microsoft.OpenApi.Readers",
         "JonSkeet.RoslynAnalyzers"
       ],
@@ -103,6 +103,7 @@
         "dotnet-sdk",
         "/^mcr\\.microsoft\\.com\\/dotnet\\//"
       ],
+      "groupName": "dotnet-sdk",
       "automerge": true,
       "automergeType": "pr",
       "prPriority": 9,
@@ -110,12 +111,19 @@
       "prConcurrentLimit": 0
     },
     {
-      "description": "Roslyn analyzers + reference assemblies",
+      "description": "Roslyn (Microsoft.CodeAnalysis.*): grouped and never automerged, because an analyzer or generator that references a newer Microsoft.CodeAnalysis than the compiler in the consumer's SDK or Rider does not load (CS9057); these move with the SDK band",
       "matchPackageNames": [
-        "/^Microsoft\\.CodeAnalysis/",
-        "/^Basic\\.Reference\\.Assemblies/"
+        "/^Microsoft\\.CodeAnalysis/"
       ],
       "groupName": "roslyn",
+      "automerge": false
+    },
+    {
+      "description": "Reference assemblies for compiling test sources (Basic.Reference.Assemblies.*): no compiler coupling, so automerged",
+      "matchPackageNames": [
+        "/^Basic\\.Reference\\.Assemblies/"
+      ],
+      "groupName": "reference-assemblies",
       "automerge": true,
       "automergeType": "pr"
     },
@@ -243,70 +251,6 @@
       "prPriority": 4,
       "prBodyNotes": [
         "Dynamic Microsoft Agent Framework rule: stable and RC versions are allowed; preview/alpha/beta/dev builds are excluded without maintaining a static package matrix."
-      ]
-    },
-    {
-      "description": "MAF legacy package — migrate AzureAI naming to Foundry",
-      "matchDatasources": [
-        "nuget"
-      ],
-      "matchPackageNames": [
-        "Microsoft.Agents.AI.AzureAI"
-      ],
-      "replacementName": "Microsoft.Agents.AI.Foundry",
-      "automerge": false,
-      "dependencyDashboardApproval": true,
-      "labels": [
-        "dependencies",
-        "microsoft-agent-framework",
-        "legacy",
-        "migration"
-      ],
-      "prBodyNotes": [
-        "Microsoft.Agents.AI.AzureAI is superseded by Microsoft.Agents.AI.Foundry. Renovate chooses the available replacement version dynamically. Replacement rules do not apply to custom.regex-managed Version.props entries, so Version.props migrations may require manual edits."
-      ]
-    },
-    {
-      "description": "MAF legacy package — migrate Declarative AzureAI workflows to Declarative Foundry workflows",
-      "matchDatasources": [
-        "nuget"
-      ],
-      "matchPackageNames": [
-        "Microsoft.Agents.AI.Workflows.Declarative.AzureAI"
-      ],
-      "replacementName": "Microsoft.Agents.AI.Workflows.Declarative.Foundry",
-      "automerge": false,
-      "dependencyDashboardApproval": true,
-      "labels": [
-        "dependencies",
-        "microsoft-agent-framework",
-        "legacy",
-        "migration"
-      ],
-      "prBodyNotes": [
-        "Microsoft.Agents.AI.Workflows.Declarative.AzureAI is superseded by Microsoft.Agents.AI.Workflows.Declarative.Foundry. Renovate chooses the available replacement version dynamically. Replacement rules do not apply to custom.regex-managed Version.props entries, so Version.props migrations may require manual edits."
-      ]
-    },
-    {
-      "description": "MAF legacy preview package — migrate FoundryMemory to Foundry",
-      "matchDatasources": [
-        "nuget"
-      ],
-      "matchPackageNames": [
-        "Microsoft.Agents.AI.FoundryMemory"
-      ],
-      "replacementName": "Microsoft.Agents.AI.Foundry",
-      "automerge": false,
-      "dependencyDashboardApproval": true,
-      "labels": [
-        "dependencies",
-        "microsoft-agent-framework",
-        "legacy",
-        "preview",
-        "migration"
-      ],
-      "prBodyNotes": [
-        "Microsoft.Agents.AI.FoundryMemory is superseded by Microsoft.Agents.AI.Foundry. Renovate chooses the available replacement version dynamically. Replacement rules do not apply to custom.regex-managed Version.props entries, so Version.props migrations may require manual edits."
       ]
     }
   ]

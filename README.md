@@ -1,11 +1,11 @@
 # ANcpLua Framework Conventions & Renovate Config
 
-Canonical home for the two ANcpLua framework repos:
+Canonical home for the Renovate preset and the conventions of the ANcpLua repositories that the
+Renovate app manages (13 on 2026-12-14, listed under [Repo settings](#repo-settings-one-time-per-framework-repo)).
+The two framework repositories are
 [`ANcpLua.Roslyn.Utilities`](https://github.com/ANcpLua/ANcpLua.Roslyn.Utilities) and
-[`ANcpLua.NET.Sdk`](https://github.com/ANcpLua/ANcpLua.NET.Sdk).
-[`ANcpLua.Analyzers`](https://github.com/ANcpLua/ANcpLua.Analyzers) counts as archived since 2026-12-12:
-[Ward](https://github.com/ANcpLua/Ward) (`ANcpLua.Ward`) replaced it in the ANcpLua repositories.
-`ANcpLua.Agents` was archived on 2026-12-10.
+[`ANcpLua.NET.Sdk`](https://github.com/ANcpLua/ANcpLua.NET.Sdk); [Ward](https://github.com/ANcpLua/Ward)
+(`ANcpLua.Ward`) is the analyzer package the others reference.
 
 The Renovate preset is this repository's `default.json`; repositories extend
 `github>ANcpLua/renovate-config`. It moved here on 2026-12-10 from
@@ -55,7 +55,7 @@ request that already exists.
 
 Every active Renovate-managed repository pairs `platformAutomerge: true` (`default.json`),
 `allow_auto_merge=true` + `delete_branch_on_merge=true`, and a `ci-required-checks` branch ruleset
-on `~DEFAULT_BRANCH` (`required_status_checks` with `strict_required_status_checks_policy: false`
+(dotcov: classic branch protection with three required checks instead) on `~DEFAULT_BRANCH` (`required_status_checks` with `strict_required_status_checks_policy: false`
 and `bypass_actors`: Repository Admin `actor_id: 5`, `bypass_mode: "always"`, since 2026-12-13).
 Because `main` requires the repository's CI check(s) for non-admin pull requests, Renovate enables
 GitHub native auto-merge in the same run that opens a PR and GitHub merges it immediately once CI
@@ -64,7 +64,7 @@ bypass cleanly without needing a pull request. Majors of `ANcpLua.*` packages au
 way since 2026-12-10 (preset `2d901f8`): a consumer that a major breaks stays red, and the
 package's "Moving to N.0" README section says what changed. Third-party majors wait for review.
 No auto-merge workflow is left: `ANcpLua.NET.Sdk` and this repository removed theirs on
-2026-12-08, and `ANcpLua.Analyzers` has none. `ANcpLua.Roslyn.Utilities` keeps
+2026-12-08. `ANcpLua.Roslyn.Utilities` keeps
 `dispatch-publish-after-auto-merge.yml`, which starts its publish workflow when a native
 auto-merge left no push run. Don't recreate the `AUTOMERGE_APP_ID` GitHub App, deleted on
 2026-05-12 as a single point of failure.
@@ -79,9 +79,9 @@ gh api -X PATCH repos/ANcpLua/<repo> -F allow_auto_merge=true -F delete_branch_o
 gh api repos/ANcpLua/<repo> -q '{allow_auto_merge, delete_branch_on_merge}'
 ```
 
-Verified `true` on `ANcpLua.NET.Sdk`, `ANcpLua.Roslyn.Utilities`, `Ward`, `Paperless`,
-`ErrorOrX`, `ancplua-task-engine`, `csharp15`, `nami`, `dotnet-api-notes` and `renovate-config`
-as of 2026-12-13.
+Verified `true` on all 13 repositories in the Renovate app as of 2026-12-14: `ANcpLua.NET.Sdk`,
+`ANcpLua.Roslyn.Utilities`, `ErrorOrX`, `Paperless`, `dotcov`, `nami`, `ancplua-fprog`,
+`ancplua-task-engine`, `csharp15`, `Ward`, `dotnet-api-notes`, `RefTrace` and `renovate-config`.
 
 ### CodeRabbit posture (`.coderabbit.yaml`)
 
@@ -93,18 +93,23 @@ reviews:
 A `Request Changes` review blocks GitHub native auto-merge **even with 0
 required approvals on branch protection**. With `false`, CodeRabbit posts
 comments instead of `Request Changes` reviews, so its feedback never freezes
-a PR while the owner is away. Set on all four framework repos as of
-2026-05-13.
+a PR while the owner is away. As of 2026-12-14 only `renovate-config` among the 13 has a
+`.coderabbit.yaml`, set this way.
 
-### Branch protection (as of 2026-12-07)
+### Branch protection (as of 2026-12-14)
 
-- **Direct pushes to `main` are allowed** (`required_pull_request_reviews: null`, `required_status_checks: null`, `enforce_admins: false`), matching [Where agent work lands](#where-agent-work-lands) above. Only `ANcpLua/claude-skills` and `ANcpLua/RefTrace` enforce PR-only rulesets.
-- Force push and branch deletion are blocked on `main` in `ANcpLua.NET.Sdk` and `ANcpLua.Agents`; as of 2026-12-07 `ANcpLua.Roslyn.Utilities` has `allow_force_pushes: true` and `allow_deletions: true`, and `ANcpLua.Analyzers` has no branch protection rule configured.
-- Conversation-resolution is **not** required, and optional checks (CodeRabbit, GitGuardian, Copilot review) do not block.
+- Twelve of the 13 repositories carry the `ci-required-checks` ruleset described under
+  [Auto-merge](#auto-merge): pull requests need the CI checks, while repository admins (the local
+  agents) push to `main` directly, matching [Where agent work lands](#where-agent-work-lands).
+  `RefTrace`'s `ci-required-checks` (`29438316`) sits beside a pull-request-only ruleset (`28448577`),
+  because claude.ai syncs its marketplace on a merge, not on a push. `dotcov` has no ruleset of that name: classic branch protection on `main`
+  requires three status checks (`strict` off).
+- Conversation resolution is **not** required, and optional checks (CodeRabbit, GitGuardian, Copilot
+  review) do not block.
 
 ### Release flow (since 2026-12-10)
 
-The three repos release the same way, from one workflow each,
+The two framework repos release the same way, from one workflow each,
 `.github/workflows/nuget-publish.yml` (nuget.org's trusted publishing policy names
 that file):
 
@@ -150,7 +155,7 @@ Ward (ANcpLua.Ward)
    - `renovate.json` (extends `github>ANcpLua/renovate-config`; add a
      self-bump-block rule for the repo's own packages)
 2. Enable the repo settings: `gh api -X PATCH repos/ANcpLua/<repo> -F allow_auto_merge=true -F delete_branch_on_merge=true`
-3. Configure branch protection on `main` to block force pushes and branch deletion without requiring PRs (agents commit and push directly to `main`).
+3. Add the `ci-required-checks` branch ruleset as on the other repositories (required status checks, `strict_required_status_checks_policy: false`, Repository Admin bypass `always`), so agents still push directly to `main`.
 4. Link this README from the new repo's `CLAUDE.md` under a `## Framework
    conventions` section so contributors know where the source of truth is.
 
@@ -172,7 +177,6 @@ Renovate from auto-bumping a package the repo itself publishes:
 |---|---|
 | `ANcpLua.NET.Sdk` | `/^ANcpLua\\.NET\\.Sdk/` |
 | `ANcpLua.Roslyn.Utilities` | `/^ANcpLua\\.Roslyn\\.Utilities/` |
-| `ANcpLua.Analyzers` | `/^ANcpLua\\.Analyzers/`, `/^Dummy/` |
 
 ---
 
@@ -194,15 +198,18 @@ takes over.
 
 ## What the preset does
 
-`default.json`, as of 2026-12-13 (read the file for the exact rules; later rules override earlier ones):
+`default.json`, as of 2026-12-14 (read the file for the exact rules; later rules override earlier ones):
 
 - Extends `config:best-practices`, `:semanticCommits`, `:enableVulnerabilityAlerts`; dependency
-  dashboard on; at most 2 new pull requests an hour and 5 open for third-party packages
+  dashboard on; no hourly limit and at most 10 open pull requests for third-party packages (since
+  2026-12-14; until then 2 an hour and 5 open, which held automergeable PRs back). `rebaseWhen:
+  conflicted`: a pull request is rebased only when it conflicts, so the agents' direct pushes to
+  `main` don't restart its checks and auto-merge (the rulesets don't require an up-to-date branch)
   (first-party `ANcpLua.*` and `reftrace` rules set `prPriority: 10` and `prHourlyLimit: 0` /
   `prConcurrentLimit: 0` so SDK, Ward and RefTrace updates open ahead of third-party PRs,
   since 2026-12-13). The .NET SDK (`dotnet-sdk` in `global.json`) and Microsoft's
-  `mcr.microsoft.com/dotnet/*` images get the same exemption with `prPriority: 9`, so an SDK
-  patch and the image digests that must follow it land together (2026-12-13).
+  `mcr.microsoft.com/dotnet/*` images get the same exemption with `prPriority: 9` and one group,
+  `dotnet-sdk`, so an SDK patch and the image digests that must follow it land in one pull request.
 - No waiting period for new releases: `ignorePresets` drops `security:minimumReleaseAgeNpm`, the
   3-day `minimumReleaseAge` that `config:best-practices` sets for npm packages (since 2026-12-13).
   The few repositories are checked before a merge anyway, and the wait had cost more than it
@@ -210,19 +217,21 @@ takes over.
   packageFile" for every update with a pending newer release, because Renovate's bun manager
   cannot re-read a single package file (renovatebot/renovate discussion 45284, PR 48006).
 - Automerges when the checks pass: digest pins and lockfile maintenance, every minor and patch
-  across all ecosystems (since 2026-12-13), and the groups for ANcpLua (majors included), Roslyn
-  analyzers, Microsoft.Extensions/BCL/ASP.NET, AI clients, Meziantou, test frameworks,
-  OpenAPI/YAML, OpenTelemetry and the Microsoft Agent Framework (stable and RC).
+  across all ecosystems (since 2026-12-13), and the groups for ANcpLua (majors included), reference
+  assemblies (`Basic.Reference.Assemblies.*`), Microsoft.Extensions/BCL/ASP.NET, AI clients, Meziantou,
+  test frameworks, OpenAPI/YAML, OpenTelemetry and the Microsoft Agent Framework (stable and RC).
+- Never automerges the `roslyn` group (`Microsoft.CodeAnalysis.*`, since 2026-12-14): an analyzer or
+  generator that references a newer Microsoft.CodeAnalysis than the compiler in the consumer's SDK or
+  Rider does not load (CS9057), so these move with the SDK band, reviewed.
 - Other majors wait for review.
 - Blocks prereleases (npm: alpha to nightly including rc; NuGet: alpha to nightly, rc allowed),
-  except for `ANcpLua.*`, `Qyl.*` and upstreams with no stable release.
+  except for `ANcpLua.*` and upstreams with no stable release.
 - A regex manager reads `<!-- renovate: datasource=nuget depName=… -->` above a property in a
   `Version.props` (see "Why customManagers exist"). It compares versions as `semver-coerced`
   unless the comment adds `versioning=…`. Under `nuget` versioning a bare `3.0.1` is the range
   ">= 3.0.1". A newer release already satisfies it, and a custom manager can't take
   `rangeStrategy: bump`, so until 2026-12-10 no such property ever got an update (dry run with
   Renovate 43 on ANcpLua.NET.Sdk and ANcpLua.Analyzers).
-- Three legacy Microsoft Agent Framework packages get a migration rule to their Foundry names.
 
 ## Validation
 
