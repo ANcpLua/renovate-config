@@ -111,19 +111,25 @@
       "prConcurrentLimit": 0
     },
     {
-      "description": "Roslyn (Microsoft.CodeAnalysis.*): grouped and never automerged, because an analyzer or generator that references a newer Microsoft.CodeAnalysis than the compiler in the consumer's SDK or Rider does not load (CS9057); these move with the SDK band",
+      "description": "Roslyn compiler packages (Microsoft.CodeAnalysis.* except decoupled analyzers and testing): grouped together so .CSharp, .Common and .Workspaces* never split, capped at the 5.12.x compiler in SDK 11.0.101 (CS9057), and automerged within that cap. Raise the cap when the SDK band moves to a newer Roslyn minor",
       "matchPackageNames": [
-        "/^Microsoft\\.CodeAnalysis/"
+        "/^Microsoft\\.CodeAnalysis(?:\\.|$)/"
       ],
-      "groupName": "roslyn",
-      "automerge": false
+      "excludePackageNames": [
+        "/^Microsoft\\.CodeAnalysis\\.(?:.*Analyzers|.*Testing)$/"
+      ],
+      "groupName": "roslyn-compiler",
+      "allowedVersions": "/^(?:[0-4]\\.\\d+|5\\.(?:[0-9]|1[0-2]))\\.\\d+(?:\\.\\d+)?$/",
+      "automerge": true,
+      "automergeType": "pr"
     },
     {
-      "description": "Reference assemblies for compiling test sources (Basic.Reference.Assemblies.*): no compiler coupling, so automerged",
+      "description": "Roslyn-adjacent analyzers, testing harnesses and reference assemblies: not coupled to the consumer's SDK compiler (Microsoft.CodeAnalysis.Analyzers 5.12.0 and BannedApiAnalyzers 5.6.0 target Roslyn 4.12.0, checked 2026-12-14), so automerged without the compiler cap",
       "matchPackageNames": [
+        "/^Microsoft\\.CodeAnalysis\\.(?:.*Analyzers|.*Testing)$/",
         "/^Basic\\.Reference\\.Assemblies/"
       ],
-      "groupName": "reference-assemblies",
+      "groupName": "roslyn-tooling",
       "automerge": true,
       "automergeType": "pr"
     },

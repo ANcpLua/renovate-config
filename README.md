@@ -217,12 +217,14 @@ takes over.
   packageFile" for every update with a pending newer release, because Renovate's bun manager
   cannot re-read a single package file (renovatebot/renovate discussion 45284, PR 48006).
 - Automerges when the checks pass: digest pins and lockfile maintenance, every minor and patch
-  across all ecosystems (since 2026-12-13), and the groups for ANcpLua (majors included), reference
-  assemblies (`Basic.Reference.Assemblies.*`), Microsoft.Extensions/BCL/ASP.NET, AI clients, Meziantou,
-  test frameworks, OpenAPI/YAML, OpenTelemetry and the Microsoft Agent Framework (stable and RC).
-- Never automerges the `roslyn` group (`Microsoft.CodeAnalysis.*`, since 2026-12-14): an analyzer or
-  generator that references a newer Microsoft.CodeAnalysis than the compiler in the consumer's SDK or
-  Rider does not load (CS9057), so these move with the SDK band, reviewed.
+  across all ecosystems (since 2026-12-13), and the groups for ANcpLua (majors included), Roslyn
+  compiler packages (`roslyn-compiler`, capped at `<= 5.12.x` to match SDK 11.0.101's compiler and
+  avoid `CS9057` while keeping `.CSharp`, `.Common` and `.Workspaces*` together), Roslyn-adjacent
+  tooling (`roslyn-tooling`: `Microsoft.CodeAnalysis.*Analyzers`, `*Testing` and
+  `Basic.Reference.Assemblies.*`, uncapped — checked 2026-12-14 that `Analyzers 5.12.0` and
+  `BannedApiAnalyzers 5.6.0` target Roslyn 4.12.0), Microsoft.Extensions/BCL/ASP.NET, AI clients,
+  Meziantou, test frameworks, OpenAPI/YAML, OpenTelemetry and the Microsoft Agent Framework (stable
+  and RC).
 - Other majors wait for review.
 - Blocks prereleases (npm: alpha to nightly including rc; NuGet: alpha to nightly, rc allowed),
   except for `ANcpLua.*` and upstreams with no stable release.
