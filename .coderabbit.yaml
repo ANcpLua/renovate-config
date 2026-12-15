@@ -1,9 +1,7 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 #
-# renovate-config — single source of truth for the framework's auto-merge
-# reusable workflow + Renovate policy config used across:
-#   ANcpLua/ANcpLua.NET.Sdk, ANcpLua.Roslyn.Utilities, ANcpLua.Analyzers,
-#   ANcpLua.Agents, ANcpLua/ancplua-claude-plugins, Alexander-Nachtmann/qyl
+# renovate-config — the Renovate preset of the ANcpLua repositories and, in its
+# README, their CI, merge and release conventions.
 #
 # Schema-validated against: https://coderabbit.ai/integrations/schema.v2.json
 # Lineage: derived from qyl/.coderabbit.yaml; trimmed to renovate-config's
@@ -48,13 +46,13 @@ reviews:
   # This repo is config-only; only universal labels apply.
   labeling_instructions:
     - label: 'area:infra'
-      instructions: 'Apply when the PR modifies anything under .github/ or the auto-merge reusable workflow.'
+      instructions: 'Apply when the PR modifies anything under .github/.'
     - label: 'area:renovate'
       instructions: 'Apply when the PR modifies renovate.json or a renovate preset.'
     - label: 'breaking'
       instructions: >-
-        Apply when the PR introduces breaking changes to the reusable workflow's public surface
-        (job names, secret names, supported event triggers) — every consumer would have to update.
+        Apply when a change to the preset (default.json) alters what every repository that extends it
+        gets: merge rules, grouping, schedules or custom managers.
   auto_apply_labels: true
 
   # ─── File scope ──────────────────────────────────────────────────────
@@ -74,19 +72,7 @@ reviews:
         GitHub Actions workflows. Pin third-party actions to a full commit SHA;
         first-party (actions/*) tag-pin OK. Concurrency groups required on push-triggered
         workflows. Secrets via env: not inline. No secrets in logs. Action versions
-        documented with a trailing comment (# vX.Y.Z) when SHA-pinned. The auto-merge
-        reusable workflow is THE source of truth — breaking changes to its public surface
-        (job names, secrets contract) cascade to every consumer via SHA bump or @main pull.
-
-    - path: '.github/workflows/auto-merge-reusable.yml'
-      instructions: >-
-        This is the reusable workflow consumed by all framework repos. Treat any change as
-        cross-cutting. Tier numbering, secret names, and the `on.workflow_call.secrets` block
-        are public API — verify no breaking renames. The Tier 2 trusted-bot lane keys off
-        `pull_request.user.login` (immutable bot identity) + branch prefix + `draft == false`;
-        do not regress that to `github.actor` (spoofable on re-runs). All approval/merge calls
-        must use the App-installation token from `actions/create-github-app-token`, not
-        `secrets.GITHUB_TOKEN` (the latter triggers GitHub's anti-loop filter on push).
+        documented with a trailing comment (# vX.Y.Z) when SHA-pinned.
 
     - path: 'renovate.json'
       instructions: >-
@@ -128,23 +114,11 @@ reviews:
       requirements: >-
         Use conventional commits format with type/scope prefix (chore, fix, feat, refactor, ci, docs).
         Include scope in parentheses where applicable. Keep under 72 characters. No trailing period.
-        Examples: chore(ci): drop self-approval tier from auto-merge-reusable, docs: trim README
+        Examples: chore(ci): pin actions by SHA, docs: trim README
     description:
       mode: warning
     issue_assessment:
       mode: warning
-    custom_checks:
-      - name: 'Reusable workflow contract'
-        mode: error
-        instructions: >-
-          If this PR modifies .github/workflows/auto-merge-reusable.yml, verify three
-          contract invariants. (1) Required secrets in `on.workflow_call.secrets` remain
-          AUTOMERGE_APP_ID and AUTOMERGE_APP_PRIVATE_KEY (or document the rename in the
-          PR description). (2) The Tier 2 ai-agent-auto-merge `if` condition keys off
-          `github.event.pull_request.user.login` AND a branch prefix AND `draft == false`
-          — do NOT regress to spoofable `github.actor`. (3) All gh pr review/merge calls
-          use `${{ steps.app-token.outputs.token }}`, not `secrets.GITHUB_TOKEN`. Pass
-          if no changes to the reusable, or all three invariants hold. Fail otherwise.
 
   # ─── Tools ──────────────────────────────────────────────────────────
   # Schema default for ALL tools is enabled:true. Explicitly keep the few
