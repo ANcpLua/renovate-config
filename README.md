@@ -63,10 +63,9 @@ turns green — while direct pushes to `main` by local agents (running as reposi
 bypass cleanly without needing a pull request. Majors of `ANcpLua.*` packages automerge the same
 way since 2026-12-10 (preset `2d901f8`): a consumer that a major breaks stays red, and the
 package's "Moving to N.0" README section says what changed. Third-party majors wait for review.
-No auto-merge workflow is left: `ANcpLua.NET.Sdk` and this repository removed theirs on
-2026-12-08. `ANcpLua.Roslyn.Utilities` keeps
-`dispatch-publish-after-auto-merge.yml`, which starts its publish workflow when a native
-auto-merge left no push run. Don't recreate the `AUTOMERGE_APP_ID` GitHub App, deleted on
+No auto-merge workflow is left: `ANcpLua.NET.Sdk`, `ANcpLua.Roslyn.Utilities` and this repository
+removed theirs on 2026-12-08, and `ANcpLua.Roslyn.Utilities` removed the dispatcher that went with
+it on 2026-12-15 (a merge by Renovate's app starts the push run itself). Don't recreate the `AUTOMERGE_APP_ID` GitHub App, deleted on
 2026-05-12 as a single point of failure.
 
 ### Repo settings (one-time, per framework repo)
