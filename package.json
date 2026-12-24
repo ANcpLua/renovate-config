@@ -4,6 +4,6 @@
     "validate:renovate": "npx --no-install renovate-config-validator --strict --no-global default.json renovate.json"
   },
   "devDependencies": {
-    "renovate": "45.49.8"
+    "renovate": "45.50.0"
   }
 }
