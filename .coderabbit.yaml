@@ -58,7 +58,10 @@ reviews:
   # ─── File scope ──────────────────────────────────────────────────────
   path_filters:
     - '.github/**'
+    - 'default.json'
     - 'renovate.json'
+    - 'package.json'
+    - 'CHANGELOG.schema.json'
     - '**/*.md'
     - '!**/node_modules/**'
     - '!**/package-lock.json'
@@ -74,11 +77,16 @@ reviews:
         workflows. Secrets via env: not inline. No secrets in logs. Action versions
         documented with a trailing comment (# vX.Y.Z) when SHA-pinned.
 
+    - path: 'default.json'
+      instructions: >-
+        Renovate preset. Verify schema compliance, regex escaping, packageRules ordering
+        (last match wins), and that custom managers have clear descriptions. Flag silent
+        removal or accidental override of `automerge` or `major` rules — those affect
+        framework-wide dependency hygiene.
+
     - path: 'renovate.json'
       instructions: >-
-        Renovate config. Verify schema compliance, that `extends` references real presets,
-        and that any custom managers have a clear `description`. Flag silent removal of
-        `automerge` rules — those affect framework-wide dependency hygiene.
+        Renovate config. Verify schema compliance and that `extends` references real presets.
 
   # ─── Auto review ────────────────────────────────────────────────────
   auto_review:
@@ -87,6 +95,7 @@ reviews:
     auto_pause_after_reviewed_commits: 0
     drafts: false
     ignore_title_keywords:
+      - 'deps:'
       - 'deps('
       - 'deps-dev'
       - '[skip ci]'

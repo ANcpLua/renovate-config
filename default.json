@@ -24,14 +24,14 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Version.props: a <!-- renovate: datasource=nuget depName=Package.Id --> comment directly above an MSBuild version property makes that property an updatable dependency. Versioning is semver-coerced unless the comment names one: nuget versioning reads a bare 3.0.1 as the range >= 3.0.1, every newer release already satisfies it, and a custom manager cannot take rangeStrategy bump (getRangeStrategy returns null for it), so no update was ever proposed (Renovate 43, dry run 2026-12-10)",
+      "description": "Version.props: a <!-- renovate: datasource=nuget depName=Package.Id --> comment directly above an MSBuild version property makes that property an updatable dependency. Versioning defaults to semver-extended unless the comment names one: nuget versioning reads a bare 3.0.1 as >= 3.0.1 and custom managers cannot set rangeStrategy bump, while semver-coerced strips prerelease tags and 4th numeric segments (semver-extended supports 3-10 numeric segments, full SemVer prereleases, and treats bare versions as exact)",
       "managerFilePatterns": [
         "/(^|/)Version\\.props$/"
       ],
       "matchStrings": [
-        "<!--\\s*renovate:\\s*datasource=(?<datasource>[a-z-]+)\\s+depName=(?<depName>\\S+?)(?:\\s+packageName=(?<packageName>\\S+?))?(?:\\s+versioning=(?<versioning>\\S+?))?\\s*-->\\s*<[A-Za-z_][\\w.-]*>(?<currentValue>\\d[^<\\s]*)</[A-Za-z_][\\w.-]*>"
+        "<!--\\s*renovate:\\s*datasource=(?<datasource>[a-z0-9-]+)\\s+depName=(?<depName>\\S+?)(?:\\s+packageName=(?<packageName>\\S+?))?(?:\\s+versioning=(?<versioning>\\S+?))?\\s*-->\\s*<[A-Za-z_][\\w.-]*>(?<currentValue>\\d[^<\\s]*)</[A-Za-z_][\\w.-]*>"
       ],
-      "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver-coerced{{/if}}"
+      "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver-extended{{/if}}"
     }
   ],
   "packageRules": [
@@ -82,7 +82,7 @@
       ],
       "ignoreUnstable": false,
       "respectLatest": false,
-      "allowedVersions": "*"
+      "allowedVersions": "/.*/"
     },
     {
       "description": "ANcpLua first-party (cross-repo) — automerge minor/patch, prioritized and exempt from third-party PR rate limits",
@@ -114,7 +114,7 @@
       "description": "Roslyn compiler packages (Microsoft.CodeAnalysis.* except decoupled analyzers and testing): grouped together so .CSharp, .Common and .Workspaces* never split, capped at the 5.12.x compiler in SDK 11.0.101 (CS9057), and automerged within that cap. Raise the cap when the SDK band moves to a newer Roslyn minor",
       "matchPackageNames": [
         "/^Microsoft\\.CodeAnalysis(?:\\.|$)/",
-        "!/^Microsoft\\.CodeAnalysis\\.(?:.*Analyzers|.*Testing)$/"
+        "!/^Microsoft\\.CodeAnalysis\\.(?:.*Analyzers|.*Testing(?:\\.|$))/"
       ],
       "groupName": "roslyn-compiler",
       "allowedVersions": "/^(?:[0-4]\\.\\d+|5\\.(?:[0-9]|1[0-2]))\\.\\d+(?:\\.\\d+)?$/",
@@ -124,7 +124,7 @@
     {
       "description": "Roslyn-adjacent analyzers, testing harnesses and reference assemblies: not coupled to the consumer's SDK compiler (Microsoft.CodeAnalysis.Analyzers 5.12.0 and BannedApiAnalyzers 5.6.0 target Roslyn 4.12.0, checked 2026-12-14), so automerged without the compiler cap",
       "matchPackageNames": [
-        "/^Microsoft\\.CodeAnalysis\\.(?:.*Analyzers|.*Testing)$/",
+        "/^Microsoft\\.CodeAnalysis\\.(?:.*Analyzers|.*Testing(?:\\.|$))/",
         "/^Basic\\.Reference\\.Assemblies/"
       ],
       "groupName": "roslyn-tooling",
@@ -152,6 +152,7 @@
         "/^Microsoft\\.Extensions\\.AI/",
         "/^OpenAI/",
         "/^Azure\\.AI\\.OpenAI/",
+        "Anthropic",
         "/^Anthropic\\.SDK/",
         "/^OllamaSharp/",
         "/^Mscc\\.GenerativeAI/"
@@ -233,7 +234,7 @@
       "prConcurrentLimit": 0
     },
     {
-      "description": "Microsoft Agent Framework — dynamic family rule, stable/RC versions only",
+      "description": "Microsoft Agent Framework — dynamic family rule, stable/RC versions only (automerge including majors when CI passes; preserves major label via addLabels)",
       "matchDatasources": [
         "nuget"
       ],
@@ -247,9 +248,7 @@
       "allowedVersions": "/^\\d+\\.\\d+\\.\\d+(?:-[Rr][Cc]\\d+)?$/",
       "automerge": true,
       "automergeType": "pr",
-      "dependencyDashboardApproval": false,
-      "labels": [
-        "dependencies",
+      "addLabels": [
         "microsoft-agent-framework"
       ],
       "prPriority": 4,

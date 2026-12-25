@@ -150,7 +150,7 @@ Ward (ANcpLua.Ward)
 
 1. Copy these files from any existing framework repo:
    - `.github/workflows/nuget-publish.yml` and a `VERSION` file (see Release flow)
-   - `.coderabbit.yaml` (must include `request_changes_workflow: false`)
+   - `.coderabbit.yaml` (from `renovate-config`; must include `request_changes_workflow: false`)
    - `renovate.json` (extends `github>ANcpLua/renovate-config`; add a
      self-bump-block rule for the repo's own packages)
 2. Enable the repo settings: `gh api -X PATCH repos/ANcpLua/<repo> -F allow_auto_merge=true -F delete_branch_on_merge=true`
@@ -219,25 +219,26 @@ takes over.
   across all ecosystems (since 2026-12-13), and the groups for ANcpLua (majors included), Roslyn
   compiler packages (`roslyn-compiler`, capped at `<= 5.12.x` to match SDK 11.0.101's compiler and
   avoid `CS9057` while keeping `.CSharp`, `.Common` and `.Workspaces*` together), Roslyn-adjacent
-  tooling (`roslyn-tooling`: `Microsoft.CodeAnalysis.*Analyzers`, `*Testing` and
+  tooling (`roslyn-tooling`: `Microsoft.CodeAnalysis.*Analyzers`, `*Testing*` and
   `Basic.Reference.Assemblies.*`, uncapped — checked 2026-12-14 that `Analyzers 5.12.0` and
   `BannedApiAnalyzers 5.6.0` target Roslyn 4.12.0), Microsoft.Extensions/BCL/ASP.NET, AI clients,
   Meziantou, test frameworks, OpenAPI/YAML, OpenTelemetry and the Microsoft Agent Framework (stable
-  and RC).
+  and RC, majors included).
 - Other majors wait for review.
 - Blocks prereleases (npm: alpha to nightly including rc; NuGet: alpha to nightly, rc allowed),
   except for `ANcpLua.*` and upstreams with no stable release.
 - A regex manager reads `<!-- renovate: datasource=nuget depName=… -->` above a property in a
-  `Version.props` (see "Why customManagers exist"). It compares versions as `semver-coerced`
-  unless the comment adds `versioning=…`. Under `nuget` versioning a bare `3.0.1` is the range
-  ">= 3.0.1". A newer release already satisfies it, and a custom manager can't take
-  `rangeStrategy: bump`, so until 2026-12-10 no such property ever got an update (dry run with
-  Renovate 43 on ANcpLua.NET.Sdk and ANcpLua.Analyzers).
+  `Version.props` (see "Why customManagers exist"). It compares versions as `semver-extended`
+  unless the comment adds `versioning=…` (changed from `semver-coerced` on 2026-12-25 so
+  prerelease tags and 4th numeric segments are preserved while bare versions remain exact). Under
+  `nuget` versioning a bare `3.0.1` is the range ">= 3.0.1". A newer release already satisfies it,
+  and a custom manager can't take `rangeStrategy: bump`, so until 2026-12-10 no such property ever
+  got an update (dry run with Renovate 43 on ANcpLua.NET.Sdk and ANcpLua.Analyzers).
 
 ## Validation
 
 [`.github/workflows/validate.yml`](.github/workflows/validate.yml) runs
 `renovate-config-validator --strict --no-global default.json renovate.json` (on Renovate 45,
-matching Mend) on every push and pull request that changes more than Markdown. Locally
+matching Mend) on every pull request and on pushes that change more than Markdown. Locally
 `npm run validate:renovate` does the same; under bun 1.4.5 the validator crashed (2026-12-10),
 so CI is the check on this Mac.
