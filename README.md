@@ -85,9 +85,9 @@ gh api repos/ANcpLua/<repo> -q '{allow_auto_merge, delete_branch_on_merge}'
 ```
 
 Verified `true` on all 9 active repositories in the Renovate app (checked 2026-12-14; on
-2026-12-27 `ANcpLua.Roslyn.Utilities` was archived on GitHub, `ancplua-fprog` was absorbed into
-`Ward` and archived on GitHub, and `ancplua-task-engine` (`b67b500`) plus `csharp15` (`a40a639`)
-disabled Renovate as dormant): `ANcpLua.NET.Sdk`, `ErrorOrX`, `Paperless`, `dotcov`, `nami`,
+2026-12-27 `ANcpLua.Roslyn.Utilities` and `ancplua-task-engine` were archived on GitHub, `ancplua-fprog`
+was absorbed into `Ward` and archived on GitHub, and `csharp15` (`a40a639`) disabled Renovate as
+dormant): `ANcpLua.NET.Sdk`, `ErrorOrX`, `Paperless`, `dotcov`, `nami`,
 `Ward`, `dotnet-api-notes`, `RefTrace` and `renovate-config`.
 
 ### CodeRabbit posture (`.coderabbit.yaml`)
@@ -101,15 +101,15 @@ A `Request Changes` review blocks GitHub native auto-merge **even with 0
 required approvals on branch protection**. With `false`, CodeRabbit posts
 comments instead of `Request Changes` reviews, so its feedback never freezes
 a PR while the owner is away. As of 2026-12-14 only `renovate-config` among the 13 repositories in
-the app at that time (9 active after `ANcpLua.Roslyn.Utilities` was archived, `ancplua-fprog` was
-absorbed into `Ward`, and `ancplua-task-engine` plus `csharp15` turned Renovate off on 2026-12-27)
+the app at that time (9 active since 2026-12-27, when `ANcpLua.Roslyn.Utilities`, `ancplua-fprog`
+and `ancplua-task-engine` were archived and `csharp15` turned Renovate off)
 has a `.coderabbit.yaml`, set this way.
 
 ### Branch protection (as of 2026-12-14)
 
-- Twelve of the 13 repositories in the app on 2026-12-14 (8 of the 9 active after
-  `ANcpLua.Roslyn.Utilities` was archived, `ancplua-fprog` was absorbed into `Ward`, and
-  `ancplua-task-engine` plus `csharp15` turned Renovate off on 2026-12-27) carry the
+- Twelve of the 13 repositories in the app on 2026-12-14 (8 of the 9 active since
+  2026-12-27, when `ANcpLua.Roslyn.Utilities`, `ancplua-fprog` and `ancplua-task-engine` were
+  archived and `csharp15` turned Renovate off) carry the
   `ci-required-checks` ruleset
   described under [Auto-merge](#auto-merge): pull requests need the CI checks, while repository
   admins (the local agents) push to `main` directly, matching [Where agent work lands](#where-agent-work-lands).
