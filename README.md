@@ -1,11 +1,10 @@
 # ANcpLua Framework Conventions & Renovate Config
 
 Canonical home for the Renovate preset and the conventions of the ANcpLua repositories that the
-Renovate app manages (13 on 2026-12-14, listed under [Repo settings](#repo-settings-one-time-per-framework-repo)).
-The two framework repositories are
-[`ANcpLua.Roslyn.Utilities`](https://github.com/ANcpLua/ANcpLua.Roslyn.Utilities) and
-[`ANcpLua.NET.Sdk`](https://github.com/ANcpLua/ANcpLua.NET.Sdk); [Ward](https://github.com/ANcpLua/Ward)
-(`ANcpLua.Ward`) is the analyzer package the others reference.
+Renovate app manages (12 active on 2026-12-27, listed under [Repo settings](#repo-settings-one-time-per-framework-repo)).
+The framework repository is [`ANcpLua.NET.Sdk`](https://github.com/ANcpLua/ANcpLua.NET.Sdk)
+(`ANcpLua.Roslyn.Utilities` was archived on GitHub on 2026-12-27);
+[Ward](https://github.com/ANcpLua/Ward) (`ANcpLua.Ward`) is the analyzer package the others reference.
 
 The Renovate preset is this repository's `default.json`; repositories extend
 `github>ANcpLua/renovate-config`. It moved here on 2026-12-10 from
@@ -27,14 +26,15 @@ Don't redocument it per-repo; each repo's `CLAUDE.md` links here.
 ## Layer architecture
 
 ```
-LAYER 0: ANcpLua.Roslyn.Utilities  ← Roslyn helpers (TypeCache, SymbolMatch, extensions)
 LAYER 1: ANcpLua.NET.Sdk           ← additional MSBuild SDK: build defaults and the shared rule set
 LAYER 2: the other ANcpLua repositories, each pinning its own packages (ANcpLua.Ward among them)
 ```
 
+(`ANcpLua.Roslyn.Utilities`, formerly Layer 0, was archived on GitHub on 2026-12-27.)
+
 **Package versions** live in each repository: its `Directory.Packages.props` or `Version.props`.
 Since ANcpLua.NET.Sdk 6.0 (2026-12-11) the SDK ships no `Version.props`, injects no package and defines
-no version variable. A version property with
+no version variable. A version property in a `Version.props` with
 `<!-- renovate: datasource=nuget depName=<Package.Id> -->` directly above it is
 raised by Renovate (the regex manager in `default.json`), so first-party versions move
 without an agent.
@@ -46,9 +46,11 @@ without an agent.
 ### Where agent work lands
 
 Agents (Claude, Neon, Copilot, Jules) commit to `main` after the repository's gate and push at
-once; they open no pull request (since 2026-12-05). A pull request here waits for a merge click
+once; they open no pull request (since 2026-12-05), except where a repository's own workflow
+requires pull requests (for example `RefTrace`, whose marketplace sync triggers on merge, and
+`nami`). A pull request here waits for a merge click
 that unattended work doesn't get, and a commit left in one checkout is invisible to the other
-sessions. The auto-merge table below covers bot pull requests such as Renovate's and any pull
+sessions. The [Auto-merge](#auto-merge) section below covers bot pull requests such as Renovate's and any pull
 request that already exists.
 
 ### Auto-merge
@@ -60,9 +62,13 @@ and `bypass_actors`: Repository Admin `actor_id: 5`, `bypass_mode: "always"`, si
 Because `main` requires the repository's CI check(s) for non-admin pull requests, Renovate enables
 GitHub native auto-merge in the same run that opens a PR and GitHub merges it immediately once CI
 turns green — while direct pushes to `main` by local agents (running as repository admin) still
-bypass cleanly without needing a pull request. Majors of `ANcpLua.*` packages automerge the same
-way since 2026-12-10 (preset `2d901f8`): a consumer that a major breaks stays red, and the
-package's "Moving to N.0" README section says what changed. Third-party majors wait for review.
+bypass cleanly without needing a pull request (except where a PR-only ruleset applies, as on
+`RefTrace`; see [Branch protection](#branch-protection-as-of-2026-12-14)). Majors of `ANcpLua.*`
+packages (since 2026-12-10, `ANcpLua/github-settings-automation` commit `2d901f8`) and `reftrace`
+(since 2026-12-11, `renovate-config` commit `6e15255`, which also made `ANcpLua.*` matching
+case-insensitive) automerge the same way: a consumer that a major breaks stays red, and the
+package's "Moving to N.0" README section says what changed. Third-party majors wait for review,
+except the Microsoft Agent Framework (stable and RC; see [What the preset does](#what-the-preset-does)).
 No auto-merge workflow is left: `ANcpLua.NET.Sdk`, `ANcpLua.Roslyn.Utilities` and this repository
 removed theirs on 2026-12-08, and `ANcpLua.Roslyn.Utilities` removed the dispatcher that went with
 it on 2026-12-15 (a merge by Renovate's app starts the push run itself). Don't recreate the `AUTOMERGE_APP_ID` GitHub App, deleted on
@@ -78,9 +84,10 @@ gh api -X PATCH repos/ANcpLua/<repo> -F allow_auto_merge=true -F delete_branch_o
 gh api repos/ANcpLua/<repo> -q '{allow_auto_merge, delete_branch_on_merge}'
 ```
 
-Verified `true` on all 13 repositories in the Renovate app as of 2026-12-14: `ANcpLua.NET.Sdk`,
-`ANcpLua.Roslyn.Utilities`, `ErrorOrX`, `Paperless`, `dotcov`, `nami`, `ancplua-fprog`,
-`ancplua-task-engine`, `csharp15`, `Ward`, `dotnet-api-notes`, `RefTrace` and `renovate-config`.
+Verified `true` on all 12 active repositories in the Renovate app (checked 2026-12-14;
+`ANcpLua.Roslyn.Utilities` archived on 2026-12-27): `ANcpLua.NET.Sdk`, `ErrorOrX`, `Paperless`,
+`dotcov`, `nami`, `ancplua-fprog`, `ancplua-task-engine`, `csharp15`, `Ward`, `dotnet-api-notes`,
+`RefTrace` and `renovate-config`.
 
 ### CodeRabbit posture (`.coderabbit.yaml`)
 
@@ -92,37 +99,39 @@ reviews:
 A `Request Changes` review blocks GitHub native auto-merge **even with 0
 required approvals on branch protection**. With `false`, CodeRabbit posts
 comments instead of `Request Changes` reviews, so its feedback never freezes
-a PR while the owner is away. As of 2026-12-14 only `renovate-config` among the 13 has a
+a PR while the owner is away. As of 2026-12-14 only `renovate-config` among the 13 repositories in
+the app at that time (12 active after `ANcpLua.Roslyn.Utilities` was archived on 2026-12-27) has a
 `.coderabbit.yaml`, set this way.
 
 ### Branch protection (as of 2026-12-14)
 
-- Twelve of the 13 repositories carry the `ci-required-checks` ruleset described under
-  [Auto-merge](#auto-merge): pull requests need the CI checks, while repository admins (the local
-  agents) push to `main` directly, matching [Where agent work lands](#where-agent-work-lands).
-  `RefTrace`'s `ci-required-checks` (`29438316`) sits beside a pull-request-only ruleset (`28448577`),
-  because claude.ai syncs its marketplace on a merge, not on a push. `dotcov` has no ruleset of that name: classic branch protection on `main`
+- Twelve of the 13 repositories in the app on 2026-12-14 (11 of the 12 active after
+  `ANcpLua.Roslyn.Utilities` was archived on 2026-12-27) carry the `ci-required-checks` ruleset
+  described under [Auto-merge](#auto-merge): pull requests need the CI checks, while repository
+  admins (the local agents) push to `main` directly, matching [Where agent work lands](#where-agent-work-lands).
+  `RefTrace`'s `ci-required-checks` (`29438316`) sits beside a pull-request-only ruleset (`28448577`,
+  an exception to direct pushes to `main`), because claude.ai syncs its marketplace on a merge, not
+  on a push. `dotcov` has no ruleset of that name: classic branch protection on `main`
   requires three status checks (`strict` off).
 - Conversation resolution is **not** required, and optional checks (CodeRabbit, GitGuardian, Copilot
   review) do not block.
 
 ### Release flow (since 2026-12-10)
 
-The two framework repos release the same way, from one workflow each,
-`.github/workflows/nuget-publish.yml` (nuget.org's trusted publishing policy names
-that file):
+`ANcpLua.NET.Sdk` releases from one workflow, `.github/workflows/nuget-publish.yml`
+(nuget.org's trusted publishing policy names that file):
 
 - Every push and pull request builds and tests; a push to `main` publishes when the
-  diff since the last release touches a file that reaches a package. Each repo lists
+  diff since the last release touches a file that reaches a package. The publish job lists
   the paths that cannot (docs, tests, tools, `.github/`, instruction files and the
-  like) in its publish job.
+  like).
 - `VERSION` holds MAJOR.MINOR; the patch is the number of commits since `VERSION`
   last changed, so each commit has one version. Raising `VERSION` ships a new minor
   or major with the same push. Nobody pushes a tag: the run tags the commit whose
   files it packed and creates a GitHub release with notes from the commits.
 - A run fails with the fix in its message when `VERSION` is below the highest
   release or the version's tag belongs to another commit.
-- Versions flow on through Renovate: a release of `ANcpLua.Roslyn.Utilities`, `ANcpLua.Ward` or
+- Versions flow on through Renovate: a release of `ANcpLua.Ward` or
   `ANcpLua.NET.Sdk` reaches each consumer's pins (`Directory.Packages.props`, `Version.props`,
   `msbuild-sdks` in `global.json`) as a Renovate pull request. Renovate sees only versions nuget.org has
   indexed, so a pin never points at a package restore cannot find (`NU1102`).
@@ -135,20 +144,17 @@ stamps the new version at pack time via `-p:Version=X.Y.Z`.
 
 ```
 ANcpLua.NET.Sdk
-  └── additional MSBuild SDK: build defaults and the shared rule set; no package, no versions (since 6.0)
-
-ANcpLua.Roslyn.Utilities
-  └── builds with ANcpLua.NET.Sdk (an MSBuild SDK; no runtime first-party deps)
+  └── additional MSBuild SDK: build defaults and the shared rule set; injects no package, defines no versions (since 6.0)
 
 Ward (ANcpLua.Ward)
-  └── the analyzer package the other repositories reference; depends on neither
+  └── the analyzer package the other repositories reference; depends on no first-party package
 ```
 
 ---
 
 ## Operations cookbook: adding a new framework repo
 
-1. Copy these files from any existing framework repo:
+1. Copy these files from `ANcpLua.NET.Sdk` (and `.coderabbit.yaml` from `renovate-config`):
    - `.github/workflows/nuget-publish.yml` and a `VERSION` file (see Release flow)
    - `.coderabbit.yaml` (from `renovate-config`; must include `request_changes_workflow: false`)
    - `renovate.json` (extends `github>ANcpLua/renovate-config`; add a
@@ -169,13 +175,12 @@ Ward (ANcpLua.Ward)
 }
 ```
 
-Per-repo self-bump blocks (in the consumer's local `renovate.json`) — keep
-Renovate from auto-bumping a package the repo itself publishes:
+Per-repo self-bump blocks (in the consumer's local `renovate.json`, written as JSON strings in
+`matchPackageNames`) — keep Renovate from auto-bumping a package the repo itself publishes:
 
-| Repo | Pattern |
+| Repo | JSON pattern |
 |---|---|
-| `ANcpLua.NET.Sdk` | `/^ANcpLua\\.NET\\.Sdk/` |
-| `ANcpLua.Roslyn.Utilities` | `/^ANcpLua\\.Roslyn\\.Utilities/` |
+| `ANcpLua.NET.Sdk` | `"/^ANcpLua\\.NET\\.Sdk/"` |
 
 ---
 
@@ -197,7 +202,7 @@ takes over.
 
 ## What the preset does
 
-`default.json`, as of 2026-12-14 (read the file for the exact rules; later rules override earlier ones):
+`default.json`, as of 2026-12-25 (read the file for the exact rules; later rules override earlier ones):
 
 - Extends `config:best-practices`, `:semanticCommits`, `:enableVulnerabilityAlerts`; dependency
   dashboard on; no hourly limit and at most 10 open pull requests for third-party packages (since
@@ -216,17 +221,20 @@ takes over.
   packageFile" for every update with a pending newer release, because Renovate's bun manager
   cannot re-read a single package file (renovatebot/renovate discussion 45284, PR 48006).
 - Automerges when the checks pass: digest pins and lockfile maintenance, every minor and patch
-  across all ecosystems (since 2026-12-13), and the groups for ANcpLua (majors included), Roslyn
+  across all ecosystems (since 2026-12-13), and the groups for ANcpLua and RefTrace (majors included), Roslyn
   compiler packages (`roslyn-compiler`, capped at `<= 5.12.x` to match SDK 11.0.101's compiler and
-  avoid `CS9057` while keeping `.CSharp`, `.Common` and `.Workspaces*` together), Roslyn-adjacent
-  tooling (`roslyn-tooling`: `Microsoft.CodeAnalysis.*Analyzers`, `*Testing*` and
-  `Basic.Reference.Assemblies.*`, uncapped — checked 2026-12-14 that `Analyzers 5.12.0` and
-  `BannedApiAnalyzers 5.6.0` target Roslyn 4.12.0), Microsoft.Extensions/BCL/ASP.NET, AI clients,
+  avoid `CS9057` while keeping `.CSharp`, `.Common` and `.Workspaces*` together; its
+  `allowedVersions` regex also excludes prereleases including `rc`), Roslyn-adjacent
+  tooling (`roslyn-tooling`: `Microsoft.CodeAnalysis.*Analyzers`, `*Testing` / `*Testing.*` and
+  `Basic.Reference.Assemblies*`, uncapped — checked 2026-12-14 that
+  `Analyzers 5.12.0` and `BannedApiAnalyzers 5.6.0` target Roslyn 4.12.0),
+  Microsoft.Extensions/BCL/`System.Threading.Channels`/ASP.NET, AI clients,
   Meziantou, test frameworks, OpenAPI/YAML, OpenTelemetry and the Microsoft Agent Framework (stable
   and RC, majors included).
 - Other majors wait for review.
-- Blocks prereleases (npm: alpha to nightly including rc; NuGet: alpha to nightly, rc allowed),
-  except for `ANcpLua.*` and upstreams with no stable release.
+- Blocks prereleases (npm/bun: alpha/beta/rc/preview/pre/dev/canary/next/nightly; NuGet:
+  alpha/beta/preview/pre/dev/experimental/nightly, rc allowed), except on NuGet for `ANcpLua.*`
+  (case-insensitive), `Microsoft.OpenApi.Readers`, and `JonSkeet.RoslynAnalyzers`.
 - A regex manager reads `<!-- renovate: datasource=nuget depName=… -->` above a property in a
   `Version.props` (see "Why customManagers exist"). It compares versions as `semver-extended`
   unless the comment adds `versioning=…` (changed from `semver-coerced` on 2026-12-25 so
@@ -239,6 +247,6 @@ takes over.
 
 [`.github/workflows/validate.yml`](.github/workflows/validate.yml) runs
 `renovate-config-validator --strict --no-global default.json renovate.json` (on Renovate 45,
-matching Mend) on every pull request and on pushes that change more than Markdown. Locally
+matching Mend) on every pull request and on pushes that change more than Markdown or `docs/`. Locally
 `npm run validate:renovate` does the same; under bun 1.4.5 the validator crashed (2026-12-10),
-so CI is the check on this Mac.
+so CI is the check when running under bun.
