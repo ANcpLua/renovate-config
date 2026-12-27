@@ -86,7 +86,7 @@ gh api repos/ANcpLua/<repo> -q '{allow_auto_merge, delete_branch_on_merge}'
 
 Verified `true` on all 9 active repositories in the Renovate app (checked 2026-12-14; on
 2026-12-27 `ANcpLua.Roslyn.Utilities` was archived on GitHub, `ancplua-fprog` was absorbed into
-`Ward` and queued for deletion, and `ancplua-task-engine` (`b67b500`) plus `csharp15` (`a40a639`)
+`Ward` and archived on GitHub, and `ancplua-task-engine` (`b67b500`) plus `csharp15` (`a40a639`)
 disabled Renovate as dormant): `ANcpLua.NET.Sdk`, `ErrorOrX`, `Paperless`, `dotcov`, `nami`,
 `Ward`, `dotnet-api-notes`, `RefTrace` and `renovate-config`.
 
