@@ -1,7 +1,7 @@
 # ANcpLua Framework Conventions & Renovate Config
 
 Canonical home for the Renovate preset and the conventions of the ANcpLua repositories that the
-Renovate app manages (9 active on 2026-12-27, listed under [Repo settings](#repo-settings-one-time-per-framework-repo)).
+Renovate app manages (10 active on 2026-12-27, listed under [Repo settings](#repo-settings-one-time-per-framework-repo)).
 The framework repository is [`ANcpLua.NET.Sdk`](https://github.com/ANcpLua/ANcpLua.NET.Sdk)
 (`ANcpLua.Roslyn.Utilities` was archived on GitHub on 2026-12-27);
 [Ward](https://github.com/ANcpLua/Ward) (`ANcpLua.Ward`) is the analyzer package the others reference.
@@ -84,11 +84,13 @@ gh api -X PATCH repos/ANcpLua/<repo> -F allow_auto_merge=true -F delete_branch_o
 gh api repos/ANcpLua/<repo> -q '{allow_auto_merge, delete_branch_on_merge}'
 ```
 
-Verified `true` on all 9 active repositories in the Renovate app (checked 2026-12-14; on
-2026-12-27 `ANcpLua.Roslyn.Utilities` and `ancplua-task-engine` were archived on GitHub, `ancplua-fprog`
-was absorbed into `Ward` and archived on GitHub, and `csharp15` (`a40a639`) disabled Renovate as
-dormant): `ANcpLua.NET.Sdk`, `ErrorOrX`, `Paperless`, `dotcov`, `nami`,
-`Ward`, `dotnet-api-notes`, `RefTrace` and `renovate-config`.
+Verified `true` on all 10 active repositories in the Renovate app (checked 2026-12-14; on
+2026-12-27 `ANcpLua.Roslyn.Utilities` was archived on GitHub, `ancplua-fprog`
+was absorbed into `Ward` and archived on GitHub, `csharp15` (`a40a639`) disabled Renovate as
+dormant, and `ancplua-task-engine` was unarchived on GitHub and then re-enabled Renovate in
+`d3a3d9f`, superseding its `b67b500` and `renovate-config` `fc5c9c1`): `ANcpLua.NET.Sdk`,
+`ErrorOrX`, `Paperless`, `dotcov`, `nami`, `Ward`, `dotnet-api-notes`, `RefTrace`,
+`ancplua-task-engine` and `renovate-config`.
 
 ### CodeRabbit posture (`.coderabbit.yaml`)
 
@@ -101,15 +103,17 @@ A `Request Changes` review blocks GitHub native auto-merge **even with 0
 required approvals on branch protection**. With `false`, CodeRabbit posts
 comments instead of `Request Changes` reviews, so its feedback never freezes
 a PR while the owner is away. As of 2026-12-14 only `renovate-config` among the 13 repositories in
-the app at that time (9 active since 2026-12-27, when `ANcpLua.Roslyn.Utilities`, `ancplua-fprog`
-and `ancplua-task-engine` were archived and `csharp15` turned Renovate off)
+the app at that time (10 active since 2026-12-27, when `ANcpLua.Roslyn.Utilities` and `ancplua-fprog`
+were archived, `csharp15` turned Renovate off, and `ancplua-task-engine` was unarchived and
+re-enabled Renovate in `d3a3d9f`)
 has a `.coderabbit.yaml`, set this way.
 
 ### Branch protection (as of 2026-12-14)
 
-- Twelve of the 13 repositories in the app on 2026-12-14 (8 of the 9 active since
-  2026-12-27, when `ANcpLua.Roslyn.Utilities`, `ancplua-fprog` and `ancplua-task-engine` were
-  archived and `csharp15` turned Renovate off) carry the
+- Twelve of the 13 repositories in the app on 2026-12-14 (9 of the 10 active since
+  2026-12-27, when `ANcpLua.Roslyn.Utilities` and `ancplua-fprog` were
+  archived, `csharp15` turned Renovate off, and `ancplua-task-engine` was unarchived and
+  re-enabled Renovate in `d3a3d9f`) carry the
   `ci-required-checks` ruleset
   described under [Auto-merge](#auto-merge): pull requests need the CI checks, while repository
   admins (the local agents) push to `main` directly, matching [Where agent work lands](#where-agent-work-lands).
